@@ -10,6 +10,11 @@ declare module 'react-native-dotenv' {
   export const ESIGNET_HOST: string;
 
   /**
+   * URL for the AIT credential issuer (Inji Certify)
+   */
+  export const ISSUER_HOST: string;
+
+  /**
    * URL for the obsrv server for telemetry
    */
   export const OBSRV_HOST: string;
@@ -39,6 +44,8 @@ declare module 'react-native-dotenv' {
    */
   export const DEBUG_MODE: string;
   export const GOOGLE_ANDROID_CLIENT_ID: string;
+  /** Public Web OAuth client ID used to request a Google ID token. */
+  export const GOOGLE_WEB_CLIENT_ID: string;
 
   /**
    * Flag for Toggling for Liveness Detection

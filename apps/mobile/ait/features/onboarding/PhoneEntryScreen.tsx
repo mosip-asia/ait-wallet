@@ -3,6 +3,8 @@ import {StyleSheet, Text, View} from 'react-native';
 import {RootRouteProps} from '../../../routes';
 import {AitButton, AitScreen, AitTextField} from '../../components';
 import {useTheme} from '../../theme';
+import {useTranslation} from 'react-i18next';
+import {useGoogleAccount} from '../../integrations/google/useGoogleAccount';
 import {useOnboarding} from './onboardingController';
 
 const BrandMark: React.FC = () => {
@@ -17,8 +19,10 @@ const BrandMark: React.FC = () => {
 };
 
 export const PhoneEntryScreen: React.FC<RootRouteProps> = ({navigation}) => {
-  const theme = useTheme();
   const {beginSetup} = useOnboarding();
+  const theme = useTheme();
+  const {t} = useTranslation('AitGoogleAuth');
+  const account = useGoogleAccount();
   const [phone, setPhone] = useState('');
 
   // Start the secure passcode-salt generation under the hood while the user
@@ -39,20 +43,25 @@ export const PhoneEntryScreen: React.FC<RootRouteProps> = ({navigation}) => {
           <AitButton
             testID="continuePhone"
             label="Continue with Phone Number"
-            disabled={!canContinue}
-            onPress={() =>
-              navigation.navigate('Otp', {phone: `+66 ${phone}`})
-            }
+            disabled={!canContinue || account.busy}
+            onPress={() => navigation.navigate('Otp', {phone: `+66 ${phone}`})}
           />
           <AitButton
             testID="continueGoogle"
-            label="Continue with Google"
+            label={t('continueGoogle')}
             variant="secondary"
-            disabled
+            loading={account.busy}
+            onPress={async () => {
+              if (await account.signIn()) navigation.navigate('Terms');
+            }}
           />
-          <Text style={[styles.soon, {color: theme.colors.textMuted}]}>
-            Google sign-in is coming soon
-          </Text>
+          {!!account.error && (
+            <Text
+              accessibilityRole="alert"
+              style={[styles.error, {color: theme.colors.danger}]}>
+              {t(`errors.${account.error}`)}
+            </Text>
+          )}
           <AitButton label="Recover Account" variant="ghost" disabled />
         </>
       }>
@@ -72,6 +81,7 @@ export const PhoneEntryScreen: React.FC<RootRouteProps> = ({navigation}) => {
 };
 
 const styles = StyleSheet.create({
+  error: {fontSize: 13, lineHeight: 19},
   brand: {alignItems: 'center', marginTop: 24, marginBottom: 40},
   logo: {
     width: 84,
@@ -80,6 +90,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  logoText: {color: '#FFFFFF', fontSize: 28, fontWeight: '800', letterSpacing: 1},
-  soon: {textAlign: 'center', fontSize: 12, marginTop: -4},
+  logoText: {
+    color: '#FFFFFF',
+    fontSize: 28,
+    fontWeight: '800',
+    letterSpacing: 1,
+  },
 });
