@@ -769,7 +769,10 @@
     "credentialSerial": "Credential serial",
     "credentialStatus": "Credential status",
     "downloadFailed": "Unable to download",
-    "downloadFailedDescription": "Please try saving the credential again."
+    "downloadFailedDescription": "Please try saving the credential again.",
+    "faculty": "Faculty / School",
+    "affiliation": "Affiliation",
+    "studentStatus": "Student status"
   },
   "MainLayout": {
     "home": "Dashboard",
