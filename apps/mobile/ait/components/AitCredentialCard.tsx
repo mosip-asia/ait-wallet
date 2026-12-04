@@ -15,8 +15,9 @@ import {Buffer} from 'buffer';
 import {useVcItemController} from '../../components/VC/VCItemController';
 import {VCProcessor} from '../../components/VC/common/VCProcessor';
 import type {VCItemProps} from '../../components/VC/Views/VCCardView';
+import {WebView} from 'react-native-webview';
 import {palette, radius, spacing} from '../theme/tokens';
-import {readCredentialFields, text} from './credentialFields';
+import {renderHtml} from '../features/credential-render/renderHtml';
 
 /** A full-size local credential summary; issuer metadata fetching is not required. */
 export const AitCredentialCard: React.FC<VCItemProps> = ({
@@ -47,17 +48,33 @@ export const AitCredentialCard: React.FC<VCItemProps> = ({
     };
   }, [controller.credential, vcMetadata.format]);
 
-  // Reads both the real AIT Student ID shape and the local demo shape.
-  const {
-    name,
-    identifier,
-    program: course,
-    faculty,
-    affiliation,
-    studentStatus,
-    issueDate,
-    expiryDate,
-  } = readCredentialFields(claims);
+  // Issuer's HTML template, if the VC links one; otherwise the fields below.
+  const [templateHtml, setTemplateHtml] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    renderHtml(controller.credential?.credential)
+      .then(html => active && setTemplateHtml(html))
+      .catch(() => active && setTemplateHtml(null));
+    return () => {
+      active = false;
+    };
+  }, [controller.credential]);
+
+  const subject = claims?.credentialSubject ?? claims ?? {};
+  const text = (value: unknown): string =>
+    typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+  const name =
+    text(subject.name) ||
+    [
+      text(subject.givenName ?? subject.given_name),
+      text(subject.familyName ?? subject.family_name),
+    ]
+      .filter(Boolean)
+      .join(' ');
+  const identifier = text(
+    subject.identifier ?? subject.studentId ?? subject.student_id,
+  );
+  const course = text(claims?.about?.name ?? subject.about?.name);
   const issuer =
     text(claims?.issuer?.name) ||
     vcMetadata.issuer ||
@@ -121,12 +138,19 @@ export const AitCredentialCard: React.FC<VCItemProps> = ({
               {!!identifier && <Text style={styles.value}>{identifier}</Text>}
               {!!course && <Text style={styles.value}>{course}</Text>}
               {[
-                ...(faculty ? [['faculty', faculty]] : []),
-                ...(affiliation ? [['affiliation', affiliation]] : []),
-                ...(studentStatus ? [['studentStatus', studentStatus]] : []),
                 ['issuedBy', issuer],
-                ['issuedOn', issueDate],
-                ['validUntil', expiryDate],
+                [
+                  'issuedOn',
+                  text(
+                    claims?.validFrom ?? claims?.issuanceDate ?? claims?.iat,
+                  ),
+                ],
+                [
+                  'validUntil',
+                  text(
+                    claims?.validUntil ?? claims?.expirationDate ?? claims?.exp,
+                  ),
+                ],
                 ['credentialSerial', text(claims?.id ?? claims?.jti)],
                 ['credentialFormat', vcMetadata.format],
                 ['credentialStatus', t(status)],
@@ -156,26 +180,23 @@ export const AitCredentialCard: React.FC<VCItemProps> = ({
         <Text style={styles.format}>{vcMetadata.format}</Text>
       </View>
       <View style={styles.details}>
-        {isDownloading || (!claims && !loadError) ? (
+        {templateHtml ? (
+          <WebView
+            source={{html: templateHtml}}
+            javaScriptEnabled={false}
+            scrollEnabled={false}
+            onShouldStartLoadWithRequest={request =>
+              request.url === 'about:blank'
+            }
+            style={styles.template}
+          />
+        ) : isDownloading || (!claims && !loadError) ? (
           <ActivityIndicator color={palette.primary} />
         ) : (
           <>
             <Text style={styles.name}>{name || vcMetadata.credentialType}</Text>
             {!!identifier && <Text style={styles.value}>{identifier}</Text>}
             {!!course && <Text style={styles.value}>{course}</Text>}
-            {!!faculty && <Text style={styles.value}>{faculty}</Text>}
-            {!!studentStatus && (
-              <>
-                <Text style={styles.label}>{t('studentStatus')}</Text>
-                <Text style={styles.value}>{studentStatus}</Text>
-              </>
-            )}
-            {!!expiryDate && (
-              <>
-                <Text style={styles.label}>{t('validUntil')}</Text>
-                <Text style={styles.value}>{expiryDate}</Text>
-              </>
-            )}
             <Text style={styles.label}>{t('issuedBy')}</Text>
             <Text style={styles.value}>{issuer}</Text>
             <Text style={styles.label}>{t('credentialFormat')}</Text>
@@ -213,6 +234,7 @@ export const AitCredentialCard: React.FC<VCItemProps> = ({
 };
 
 const styles = StyleSheet.create({
+  template: {width: '100%', aspectRatio: 1.586, backgroundColor: 'transparent'},
   scrim: {flex: 1, justifyContent: 'flex-end', backgroundColor: '#00000066'},
   sheet: {
     maxHeight: '85%',

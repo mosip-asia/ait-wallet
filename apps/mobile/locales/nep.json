@@ -761,10 +761,7 @@
     "credentialSerial": "प्रमाणपत्र क्रम संख्या",
     "credentialStatus": "प्रमाणपत्र स्थिति",
     "downloadFailed": "डाउनलोड गर्न असमर्थ",
-    "downloadFailedDescription": "कृपया प्रमाणपत्र पुनः सुरक्षित गर्ने प्रयास गर्नुहोस्।",
-    "faculty": "संकाय / स्कूल",
-    "affiliation": "सम्बद्धता",
-    "studentStatus": "विद्यार्थी स्थिति"
+    "downloadFailedDescription": "कृपया प्रमाणपत्र पुनः सुरक्षित गर्ने प्रयास गर्नुहोस्।"
   },
   "MainLayout": {
     "home": "ड्यासबोर्ड",

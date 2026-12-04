@@ -3,9 +3,9 @@ import {fireEvent, render, waitFor} from '@testing-library/react-native';
 import Share from 'react-native-share';
 import {AitCredentialCard} from './AitCredentialCard';
 import type {VCMetadata} from '../../shared/VCMetadata';
-import {demoStudentIdClaims} from './__fixtures__/credentials';
 
 jest.mock('react', () => jest.requireActual('react'));
+jest.mock('react-native-webview', () => ({WebView: () => null}));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({t: (key: string) => key}),
 }));
@@ -13,7 +13,12 @@ jest.mock('react-native-share', () => ({
   __esModule: true,
   default: {open: jest.fn().mockResolvedValue({success: true})},
 }));
-const mockPayload = demoStudentIdClaims;
+const mockPayload = {
+  credentialSubject: {name: 'Demo Student', identifier: 'S123'},
+  issuer: {name: 'AIT'},
+  issuanceDate: '2026-01-01',
+  id: 'urn:credential:123',
+};
 const mockController = {credential: {credential: mockPayload}};
 jest.mock('../../components/VC/VCItemController', () => ({
   useVcItemController: () => mockController,
