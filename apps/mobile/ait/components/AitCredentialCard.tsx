@@ -15,7 +15,9 @@ import {Buffer} from 'buffer';
 import {useVcItemController} from '../../components/VC/VCItemController';
 import {VCProcessor} from '../../components/VC/common/VCProcessor';
 import type {VCItemProps} from '../../components/VC/Views/VCCardView';
+import {WebView} from 'react-native-webview';
 import {palette, radius, spacing} from '../theme/tokens';
+import {renderHtml} from '../features/credential-render/renderHtml';
 
 /** A full-size local credential summary; issuer metadata fetching is not required. */
 export const AitCredentialCard: React.FC<VCItemProps> = ({
@@ -45,6 +47,18 @@ export const AitCredentialCard: React.FC<VCItemProps> = ({
       active = false;
     };
   }, [controller.credential, vcMetadata.format]);
+
+  // Issuer's HTML template, if the VC links one; otherwise the fields below.
+  const [templateHtml, setTemplateHtml] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    renderHtml(controller.credential?.credential)
+      .then(html => active && setTemplateHtml(html))
+      .catch(() => active && setTemplateHtml(null));
+    return () => {
+      active = false;
+    };
+  }, [controller.credential]);
 
   const subject = claims?.credentialSubject ?? claims ?? {};
   const text = (value: unknown): string =>
@@ -166,7 +180,17 @@ export const AitCredentialCard: React.FC<VCItemProps> = ({
         <Text style={styles.format}>{vcMetadata.format}</Text>
       </View>
       <View style={styles.details}>
-        {isDownloading || (!claims && !loadError) ? (
+        {templateHtml ? (
+          <WebView
+            source={{html: templateHtml}}
+            javaScriptEnabled={false}
+            scrollEnabled={false}
+            onShouldStartLoadWithRequest={request =>
+              request.url === 'about:blank'
+            }
+            style={styles.template}
+          />
+        ) : isDownloading || (!claims && !loadError) ? (
           <ActivityIndicator color={palette.primary} />
         ) : (
           <>
@@ -210,6 +234,7 @@ export const AitCredentialCard: React.FC<VCItemProps> = ({
 };
 
 const styles = StyleSheet.create({
+  template: {width: '100%', aspectRatio: 1.586, backgroundColor: 'transparent'},
   scrim: {flex: 1, justifyContent: 'flex-end', backgroundColor: '#00000066'},
   sheet: {
     maxHeight: '85%',

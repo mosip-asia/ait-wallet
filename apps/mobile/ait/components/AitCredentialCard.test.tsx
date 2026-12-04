@@ -5,6 +5,7 @@ import {AitCredentialCard} from './AitCredentialCard';
 import type {VCMetadata} from '../../shared/VCMetadata';
 
 jest.mock('react', () => jest.requireActual('react'));
+jest.mock('react-native-webview', () => ({WebView: () => null}));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({t: (key: string) => key}),
 }));
