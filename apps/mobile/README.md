@@ -72,6 +72,21 @@ GOOGLE_ANDROID_CLIENT_ID='<client_id>'
 for more information on the backend services
 refer [here](https://docs.mosip.io/inji/inji-wallet/technical-overview/backend-services).
 
+## AIT Android Environments (dev / uat / prod)
+
+Each environment is its own Android app (`aitDev`, `aitUat`, `aitProd`) with its own env file (`.env.dev`, `.env.uat`, `.env.prod`).
+
+```bash
+npm run start:dev     # terminal 1: Metro with dev settings
+npm run android:dev   # terminal 2: installs "AIT Wallet Dev"
+```
+
+- Swap `dev` for `uat` or `prod`. Always restart Metro with the **matching** `start:<env>`, or the app gets the wrong backend.
+- Release APK: `npm run build:android:<env>`.
+- Google sign-in only works in dev for now. Your machine's signing SHA-1 must be registered in Google Cloud (`cd android && ./gradlew signingReport`).
+
+Details: [`ait/README.md`](./ait/README.md#environments-dev--uat--prod).
+
 ## Building & Running the App: 2 Development Methods
 
 ### 📦 Method 1: Local Installation (Native Host)

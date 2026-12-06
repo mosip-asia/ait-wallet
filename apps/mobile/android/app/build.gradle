@@ -265,19 +265,19 @@ android {
         // 'io.mosip.residentapp.inji' (defaultConfig) because the issuer's
         // Keycloak client is registered against it.
         aitDev {
-            applicationId "asia.ait.wallet.dev"
+            applicationId "ai4dpi.ait.ac.th" // TEMP: matches current Google client; revert to .dev after Boss updates
             versionName defaultConfig.versionName
             dimension "inji"
             resValue "string", "app_name", "AIT Wallet Dev"
         }
         aitUat {
-            applicationId "asia.ait.wallet.uat"
+            applicationId "ai4dpi.ait.ac.th.uat"
             versionName defaultConfig.versionName
             dimension "inji"
             resValue "string", "app_name", "AIT Wallet UAT"
         }
         aitProd {
-            applicationId "asia.ait.wallet"
+            applicationId "ai4dpi.ait.ac.th"
             versionName defaultConfig.versionName
             dimension "inji"
             resValue "string", "app_name", "AIT Wallet"

@@ -32,9 +32,9 @@ Each AIT backend environment has an Android flavor and an env file:
 
 | Env | Flavor | Package | Env file | Backend |
 |---|---|---|---|---|
-| dev | `aitDev` | `asia.ait.wallet.dev` | `.env.dev` | `trust-dev` / `issuer-dev` |
-| uat | `aitUat` | `asia.ait.wallet.uat` | `.env.uat` | `trust-uat` / `issuer-uat` |
-| prod | `aitProd` | `asia.ait.wallet` | `.env.prod` | placeholders until prod is published |
+| dev | `aitDev` | `ai4dpi.ait.ac.th.dev` | `.env.dev` | `trust-dev` / `issuer-dev` |
+| uat | `aitUat` | `ai4dpi.ait.ac.th.uat` | `.env.uat` | `trust-uat` / `issuer-uat` |
+| prod | `aitProd` | `ai4dpi.ait.ac.th` | `.env.prod` | placeholders until prod is published |
 
 Run against dev (two terminals):
 
@@ -57,9 +57,9 @@ The dev Web client ID is configured in `.env.dev`; UAT/prod stay empty until reg
 never add a client secret. Register an Android OAuth client for the actual package
 and signing certificate SHA-1 for each build you use:
 
-- Dev: `asia.ait.wallet.dev`
-- UAT: `asia.ait.wallet.uat`
-- Prod: `asia.ait.wallet`
+- Dev: `ai4dpi.ait.ac.th.dev`
+- UAT: `ai4dpi.ait.ac.th.uat`
+- Prod: `ai4dpi.ait.ac.th`
 
 Use `cd android && ./gradlew signingReport` to inspect local signing fingerprints.
 Google Play Services is required on Android. The Android OAuth registration must match each build's package and signing SHA-1 in the same Google Cloud project as the Web client. The SDK does not use an `androidClientId` configure option. Cancellation, missing Play Services,
