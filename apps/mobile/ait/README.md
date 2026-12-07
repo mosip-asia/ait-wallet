@@ -28,7 +28,7 @@ See [`../ARCHITECTURE.md`](../ARCHITECTURE.md) for the full model and merge plan
 
 ## Environments (dev / uat / prod)
 
-Each AIT backend environment has an Android flavor and an env file:
+Each AIT backend environment has an Android flavor, an iOS scheme and an env file:
 
 | Env | Flavor | Package | Env file | Backend |
 |---|---|---|---|---|
@@ -48,6 +48,27 @@ npm run android:dev   # installs "AIT Wallet Dev"
 - The env files hold **public endpoints only** and are committed. Never put secrets in them.
 - The OAuth redirect scheme stays `io.mosip.residentapp.inji` for every flavor (the issuer's Keycloak client is registered against it), so with several flavors installed Android may ask which app should open the login redirect.
 - Release builds: `npm run build:android:<env>`. If a release APK shows the wrong backend, clear Metro's cache and rebuild.
+
+### iOS
+
+iOS has no flavors: each environment is an Xcode **scheme** that picks a **build configuration**.
+
+| Env | Scheme | Configurations | Bundle ID | App name |
+|---|---|---|---|---|
+| dev | `AIT Dev` | `Dev.Debug` / `Dev.Release` | `ai4dpi.ait.ac.th.dev` | AIT Wallet Dev |
+| uat | `AIT UAT` | `UAT.Debug` / `UAT.Release` | `ai4dpi.ait.ac.th.uat` | AIT Wallet UAT |
+| prod | `AIT Prod` | `Prod.Debug` / `Prod.Release` | `ai4dpi.ait.ac.th` | AIT Wallet |
+
+```bash
+cd ios && pod install && cd ..   # once, and after pulling Podfile/config changes
+npm run start:dev                # terminal 1
+npm run ios:dev                  # terminal 2: simulator, "AIT Wallet Dev"
+```
+
+- Each configuration sets the `APP_ENV` build setting. Release builds (`npm run build:ios:<env>`, or Xcode **Product → Archive** with the matching scheme) bundle JS with that env and skip Metro's cache, so they can't pick up another env's values.
+- The original `Inji` scheme (`Debug` / `Release`) is unchanged and still reads `.env`.
+- Running on a real device or archiving needs an Apple team and provisioning profiles for these bundle IDs. The entitlements still point at MOSIP's iCloud container.
+- Google sign-in is Android-only for now; iOS needs an iOS OAuth client per bundle ID.
 
 ## Google wallet sign-in (device-local)
 
