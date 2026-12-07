@@ -53,11 +53,11 @@ npm run android:dev   # installs "AIT Wallet Dev"
 
 iOS has no flavors: each environment is an Xcode **scheme** that picks a **build configuration**.
 
-| Env | Scheme | Configurations | Bundle ID | App name |
-|---|---|---|---|---|
-| dev | `AIT Dev` | `Dev.Debug` / `Dev.Release` | `ai4dpi.ait.ac.th.dev` | AIT Wallet Dev |
-| uat | `AIT UAT` | `UAT.Debug` / `UAT.Release` | `ai4dpi.ait.ac.th.uat` | AIT Wallet UAT |
-| prod | `AIT Prod` | `Prod.Debug` / `Prod.Release` | `ai4dpi.ait.ac.th` | AIT Wallet |
+| Env | Scheme | Configurations | App name |
+|---|---|---|---|
+| dev | `AIT Dev` | `Dev.Debug` / `Dev.Release` | AIT Wallet Dev |
+| uat | `AIT UAT` | `UAT.Debug` / `UAT.Release` | AIT Wallet UAT |
+| prod | `AIT Prod` | `Prod.Debug` / `Prod.Release` | AIT Wallet |
 
 ```bash
 cd ios && pod install && cd ..   # once, and after pulling Podfile/config changes
@@ -67,8 +67,7 @@ npm run ios:dev                  # terminal 2: simulator, "AIT Wallet Dev"
 
 - Each configuration sets the `APP_ENV` build setting. Release builds (`npm run build:ios:<env>`, or Xcode **Product → Archive** with the matching scheme) bundle JS with that env and skip Metro's cache, so they can't pick up another env's values.
 - The original `Inji` scheme (`Debug` / `Release`) is unchanged and still reads `.env`.
-- Running on a real device or archiving needs an Apple team and provisioning profiles for these bundle IDs. The entitlements still point at MOSIP's iCloud container.
-- Google sign-in is Android-only for now; iOS needs an iOS OAuth client per bundle ID.
+- Running on a real device or archiving needs an Apple team and provisioning profiles. The entitlements still point at MOSIP's iCloud container.
 
 ## Google wallet sign-in (device-local)
 
