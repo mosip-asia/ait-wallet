@@ -17,7 +17,10 @@ import {VCProcessor} from '../../components/VC/common/VCProcessor';
 import type {VCItemProps} from '../../components/VC/Views/VCCardView';
 import {WebView} from 'react-native-webview';
 import {palette, radius, spacing} from '../theme/tokens';
-import {renderHtml} from '../features/credential-render/renderHtml';
+import {
+  findTemplateUrl,
+  renderHtml,
+} from '../features/credential-render/renderHtml';
 
 /** A full-size local credential summary; issuer metadata fetching is not required. */
 export const AitCredentialCard: React.FC<VCItemProps> = ({
@@ -50,15 +53,34 @@ export const AitCredentialCard: React.FC<VCItemProps> = ({
 
   // Issuer's HTML template, if the VC links one; otherwise the fields below.
   const [templateHtml, setTemplateHtml] = useState<string | null>(null);
+  const [templateLoading, setTemplateLoading] = useState(false);
   useEffect(() => {
     let active = true;
-    renderHtml(controller.credential?.credential)
-      .then(html => active && setTemplateHtml(html))
-      .catch(() => active && setTemplateHtml(null));
+    setTemplateHtml(null);
+    const hasTemplate = Boolean(findTemplateUrl(claims));
+    setTemplateLoading(hasTemplate);
+    if (!hasTemplate) {
+      return () => {
+        active = false;
+      };
+    }
+    const abortController =
+      typeof AbortController !== 'undefined' ? new AbortController() : undefined;
+    renderHtml(claims, abortController?.signal)
+      .then(html => {
+        if (active) setTemplateHtml(html);
+      })
+      .catch(() => {
+        if (active) setTemplateHtml(null);
+      })
+      .finally(() => {
+        if (active) setTemplateLoading(false);
+      });
     return () => {
       active = false;
+      abortController?.abort();
     };
-  }, [controller.credential]);
+  }, [claims]);
 
   const subject = claims?.credentialSubject ?? claims ?? {};
   const text = (value: unknown): string =>
@@ -182,15 +204,22 @@ export const AitCredentialCard: React.FC<VCItemProps> = ({
       <View style={styles.details}>
         {templateHtml ? (
           <WebView
+            testID="credentialTemplateWebView"
             source={{html: templateHtml}}
+            originWhitelist={['*']}
             javaScriptEnabled={false}
             scrollEnabled={false}
+            allowFileAccess={false}
+            allowFileAccessFromFileURLs={false}
+            allowUniversalAccessFromFileURLs={false}
+            setSupportMultipleWindows={false}
+            mixedContentMode="never"
             onShouldStartLoadWithRequest={request =>
               request.url === 'about:blank'
             }
             style={styles.template}
           />
-        ) : isDownloading || (!claims && !loadError) ? (
+        ) : isDownloading || templateLoading || (!claims && !loadError) ? (
           <ActivityIndicator color={palette.primary} />
         ) : (
           <>
