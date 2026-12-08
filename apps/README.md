@@ -75,7 +75,7 @@ Best for developers who want a zero-host-dependency workflow without installing 
 
 #### Prerequisites:
 * **Docker & Docker Compose**
-* **Android Emulator + ADB** (installed on your host machine to display the UI)
+* **Android Emulator + ADB** (installed on your host machine to display the UI — see [Android Emulator Setup Guide](../docs/ANDROID_EMULATOR_SETUP.md))
 * *(No Node.js, Java, or Android SDK required on your host system)*
 
 #### Commands:

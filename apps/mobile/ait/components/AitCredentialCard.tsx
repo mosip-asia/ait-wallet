@@ -15,7 +15,12 @@ import {Buffer} from 'buffer';
 import {useVcItemController} from '../../components/VC/VCItemController';
 import {VCProcessor} from '../../components/VC/common/VCProcessor';
 import type {VCItemProps} from '../../components/VC/Views/VCCardView';
+import {WebView} from 'react-native-webview';
 import {palette, radius, spacing} from '../theme/tokens';
+import {
+  findTemplateUrl,
+  renderHtml,
+} from '../features/credential-render/renderHtml';
 
 /** A full-size local credential summary; issuer metadata fetching is not required. */
 export const AitCredentialCard: React.FC<VCItemProps> = ({
@@ -45,6 +50,37 @@ export const AitCredentialCard: React.FC<VCItemProps> = ({
       active = false;
     };
   }, [controller.credential, vcMetadata.format]);
+
+  // Issuer's HTML template, if the VC links one; otherwise the fields below.
+  const [templateHtml, setTemplateHtml] = useState<string | null>(null);
+  const [templateLoading, setTemplateLoading] = useState(false);
+  useEffect(() => {
+    let active = true;
+    setTemplateHtml(null);
+    const hasTemplate = Boolean(findTemplateUrl(claims));
+    setTemplateLoading(hasTemplate);
+    if (!hasTemplate) {
+      return () => {
+        active = false;
+      };
+    }
+    const abortController =
+      typeof AbortController !== 'undefined' ? new AbortController() : undefined;
+    renderHtml(claims, abortController?.signal)
+      .then(html => {
+        if (active) setTemplateHtml(html);
+      })
+      .catch(() => {
+        if (active) setTemplateHtml(null);
+      })
+      .finally(() => {
+        if (active) setTemplateLoading(false);
+      });
+    return () => {
+      active = false;
+      abortController?.abort();
+    };
+  }, [claims]);
 
   const subject = claims?.credentialSubject ?? claims ?? {};
   const text = (value: unknown): string =>
@@ -166,7 +202,24 @@ export const AitCredentialCard: React.FC<VCItemProps> = ({
         <Text style={styles.format}>{vcMetadata.format}</Text>
       </View>
       <View style={styles.details}>
-        {isDownloading || (!claims && !loadError) ? (
+        {templateHtml ? (
+          <WebView
+            testID="credentialTemplateWebView"
+            source={{html: templateHtml}}
+            originWhitelist={['*']}
+            javaScriptEnabled={false}
+            scrollEnabled={false}
+            allowFileAccess={false}
+            allowFileAccessFromFileURLs={false}
+            allowUniversalAccessFromFileURLs={false}
+            setSupportMultipleWindows={false}
+            mixedContentMode="never"
+            onShouldStartLoadWithRequest={request =>
+              request.url === 'about:blank'
+            }
+            style={styles.template}
+          />
+        ) : isDownloading || templateLoading || (!claims && !loadError) ? (
           <ActivityIndicator color={palette.primary} />
         ) : (
           <>
@@ -210,6 +263,7 @@ export const AitCredentialCard: React.FC<VCItemProps> = ({
 };
 
 const styles = StyleSheet.create({
+  template: {width: '100%', aspectRatio: 1.586, backgroundColor: 'transparent'},
   scrim: {flex: 1, justifyContent: 'flex-end', backgroundColor: '#00000066'},
   sheet: {
     maxHeight: '85%',
