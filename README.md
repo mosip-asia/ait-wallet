@@ -460,6 +460,7 @@ npm run android:mosip   # or npm run ios
 
 ### 🛠️ Developer Tutorials & Run Guides
 - 📱 **[Applications Suite & Mobile Spin-Up Guide](apps/README.md)** *(Mobile & BFF local/Docker workflows)*
+- 🤖 **[Android Emulator Setup & Linux Stability Guide](docs/ANDROID_EMULATOR_SETUP.md)** *(Repeatable SDK/AVD install & Wayland/NVIDIA fixes)*
 - 🧪 **[Local Development Mock Issuer & Testing Guide](tools/local-issuer/README.md)** *(Offline testing with mock AIT Registrar)*
 - 🤝 **[Development Workflow & Contribution Guidelines](docs/WORKFLOW_AND_GUIDELINES.md)** *(Git branching and Definition of Done)*
 
