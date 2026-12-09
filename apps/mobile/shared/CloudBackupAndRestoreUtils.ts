@@ -3,7 +3,10 @@ import {
   statusCodes,
 } from '@react-native-google-signin/google-signin';
 import {CloudStorage, CloudStorageScope} from 'react-native-cloud-storage';
-import {GOOGLE_ANDROID_CLIENT_ID} from 'react-native-dotenv';
+import {
+  configureGoogleSignin,
+  GOOGLE_DRIVE_SCOPES,
+} from '../ait/integrations/google/googleAuth';
 import {readFile, writeFile} from 'react-native-fs';
 import {BackupDetails} from '../types/backup-and-restore/backup';
 import {appleAuth} from '@invertase/react-native-apple-authentication';
@@ -25,10 +28,7 @@ class Cloud {
     FAILURE: 'FAILURE',
   };
   static readonly timeout = 10000;
-  private static readonly requiredScopes = [
-    'https://www.googleapis.com/auth/drive.appdata',
-    'https://www.googleapis.com/auth/drive.file',
-  ];
+  private static readonly requiredScopes = GOOGLE_DRIVE_SCOPES;
   private static readonly BACKUP_FILE_REG_EXP = /backup_[0-9]*.zip$/g;
   private static readonly ALL_BACKUP_FILE_REG_EXP = /backup_[0-9]*.zip/g;
   private static readonly UNSYNCED_BACKUP_FILE_REG_EXP =
@@ -36,13 +36,6 @@ class Cloud {
   private static readonly RETRY_SLEEP_TIME = 5000;
 
   static readonly NO_BACKUP_FILE = 'Backup files not available';
-
-  private static configure() {
-    GoogleSignin.configure({
-      scopes: this.requiredScopes,
-      androidClientId: GOOGLE_ANDROID_CLIENT_ID,
-    });
-  }
 
   private static async profileInfo(): Promise<ProfileInfo | undefined> {
     try {
@@ -139,15 +132,14 @@ class Cloud {
           requestedOperation: appleAuth.Operation.LOGIN,
           requestedScopes: [appleAuth.Scope.FULL_NAME, appleAuth.Scope.EMAIL],
         });
-        const {email, user, nonce, identityToken, realUserStatus /* etc */} =
-          appleAuthRequestResponse;
+        const {email, user} = appleAuthRequestResponse;
         profileInfo = {email: email, picture: null};
-        
+
         if (email) {
           await RNSecureKeystoreModule.storeValueInCloud(user, email);
           await RNSecureKeystoreModule.storeData(
             'userIdentifier',
-            JSON.stringify({user,email}),
+            JSON.stringify({user, email}),
           );
         } else {
           const userEmailFromCloud =
@@ -155,10 +147,10 @@ class Cloud {
           profileInfo.email = userEmailFromCloud;
           await RNSecureKeystoreModule.storeData(
             'userIdentifier',
-            JSON.stringify({user,userEmailFromCloud}),
+            JSON.stringify({user, userEmailFromCloud}),
           );
         }
-        
+
         return {status: this.status.SUCCESS, profileInfo: profileInfo};
       } catch (error) {
         if (error.code === appleAuth.Error.CANCELED) {
@@ -176,7 +168,7 @@ class Cloud {
         }
       }
     }
-    this.configure();
+    configureGoogleSignin();
     try {
       const {scopes: userProvidedScopes} = await GoogleSignin.signIn();
       const userNotProvidedRequiredAccessInConsent = !this.requiredScopes.every(
@@ -200,12 +192,10 @@ class Cloud {
           status: this.status.DECLINED,
           error,
         };
-      } else if (this.isNetworkError(error)) {
-        error = NETWORK_REQUEST_FAILED;
       }
       return {
         status: this.status.FAILURE,
-        error,
+        error: this.isNetworkError(error) ? NETWORK_REQUEST_FAILED : error,
       };
     }
   }
@@ -220,12 +210,12 @@ class Cloud {
           'userIdentifier',
         );
         const userToken = JSON.parse(userIdentifier[1]);
-        const {user,email} = userToken;
-       
+        const {user, email} = userToken;
+
         const userEmail = email
           ? email
           : await RNSecureKeystoreModule.retrieveValueFromCloud(user);
-        
+
         const credentialState = await appleAuth.getCredentialStateForUser(user);
         const profileInfo = {email: userEmail, picture: undefined};
         if (
@@ -245,7 +235,7 @@ class Cloud {
           };
         }
       }
-      this.configure();
+      configureGoogleSignin();
       const isSignedIn = await GoogleSignin.isSignedIn();
       if (!isSignedIn) {
         await GoogleSignin.signInSilently();
@@ -279,7 +269,7 @@ class Cloud {
     }
   }
 
-  static async downloadUnSyncedBackupFiles(): Promise<Boolean> {
+  static async downloadUnSyncedBackupFiles(): Promise<boolean> {
     if (isIOS()) {
       const unSyncedFiles = (await this.getBackupFilesList()).filter(file =>
         file.match(this.UNSYNCED_BACKUP_FILE_REG_EXP),

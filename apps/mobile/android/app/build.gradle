@@ -37,7 +37,7 @@ react {
     //   The list of variants to that are debuggable. For those we're going to
     //   skip the bundling of the JS bundle and the assets. By default is just 'debug'.
     //   If you add flavors like lite, prod, etc. you'll have to list your debuggableVariants.
-    // debuggableVariants = ["liteDebug", "prodDebug"]
+    debuggableVariants = ["aitDevDebug", "aitUatDebug", "aitProdDebug"]
     /* Bundling */
     //   A list containing the node command and its flags. Default is just 'node'.
     // nodeExecutableAndArgs = ["node"]
@@ -64,6 +64,28 @@ react {
     //
     //   The list of flags to pass to the Hermes compiler. By default is "-O", "-output-source-map"
     //    hermesFlags = ["-O", "-output-source-map"]
+}
+
+// Each distributable AIT bundle must use its matching environment. Track env
+// files as inputs so changing an endpoint/client ID invalidates Gradle's bundle cache.
+tasks.withType(com.facebook.react.tasks.BundleHermesCTask).configureEach { task ->
+    def expectedEnv = [
+        createBundleAitDevReleaseJsAndAssets: "dev",
+        createBundleAitUatReleaseJsAndAssets: "uat",
+        createBundleAitProdReleaseJsAndAssets: "prod"
+    ][task.name]
+    if (expectedEnv != null) {
+        def selectedEnv = providers.environmentVariable("APP_ENV")
+        task.inputs.property("aitEnvironment", selectedEnv.orElse(""))
+        task.inputs.files(fileTree("../..") {
+            include ".env", ".env.local", ".env.${expectedEnv}", ".env.${expectedEnv}.local"
+        })
+        task.doFirst {
+            if (selectedEnv.orNull != expectedEnv) {
+                throw new GradleException("Use APP_ENV=${expectedEnv} for ${task.name}, or npm run build:android:${expectedEnv}.")
+            }
+        }
+    }
 }
 
 /**
@@ -236,6 +258,29 @@ android {
             versionName defaultConfig.versionName
             dimension "inji"
             resValue "string", "app_name", "Inji Wallet Mec"
+        }
+        // AIT Wallet environments. Pair each with its env file: APP_ENV=dev|uat|prod
+        // (see apps/mobile/.env.dev etc.). Distinct applicationIds so all three
+        // can be installed side by side. The OAuth redirect scheme stays
+        // 'io.mosip.residentapp.inji' (defaultConfig) because the issuer's
+        // Keycloak client is registered against it.
+        aitDev {
+            applicationId "ai4dpi.ait.ac.th" // TEMP: matches current Google client; revert to .dev after Boss updates
+            versionName defaultConfig.versionName
+            dimension "inji"
+            resValue "string", "app_name", "AIT Wallet Dev"
+        }
+        aitUat {
+            applicationId "ai4dpi.ait.ac.th.uat"
+            versionName defaultConfig.versionName
+            dimension "inji"
+            resValue "string", "app_name", "AIT Wallet UAT"
+        }
+        aitProd {
+            applicationId "ai4dpi.ait.ac.th"
+            versionName defaultConfig.versionName
+            dimension "inji"
+            resValue "string", "app_name", "AIT Wallet"
         }
     }
 

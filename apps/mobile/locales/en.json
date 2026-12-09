@@ -734,6 +734,25 @@
     "requestedInformation": "Requested information",
     "notRecorded": "Not recorded"
   },
+  "AitGoogleAuth": {
+    "continueGoogle": "Continue with Google",
+    "signOut": "Sign out of Google",
+    "profilePhoto": "Google profile photo",
+    "localSignIn": "Signed in on this device",
+    "errors": {
+      "cancelled": "Google sign-in was cancelled. You can try again or continue with your phone number.",
+      "playServices": "Google Play Services is unavailable. Install or update it, then try again.",
+      "developer": "Google sign-in is not configured for this app. Check the package name, signing SHA-1, and Web client ID in Google Cloud Console.",
+      "inProgress": "Google sign-in is already in progress. Please wait.",
+      "iosNotConfigured": "Google sign-in for iOS is not configured yet. Please use phone sign-in.",
+      "encryptionDisabled": "Google sign-in requires encrypted storage. Disable wallet debug mode and restart the app.",
+      "signOutFailed": "Your wallet Google account was cleared, but Google could not finish signing out. Check your connection.",
+      "notConfigured": "Google sign-in needs a Web client ID. Set GOOGLE_WEB_CLIENT_ID for this environment and restart Metro.",
+      "missingToken": "Google did not return an ID token. Check the Web client ID and try again.",
+      "storage": "Your wallet account could not be read or updated securely. Please reopen the wallet.",
+      "failed": "Google sign-in could not be completed. Check your connection and try again."
+    }
+  },
   "AitDashboard": {
     "aitContext": "AIT Campus",
     "mosipContext": "MOSIP VC",

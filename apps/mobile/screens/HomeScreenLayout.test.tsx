@@ -1,5 +1,10 @@
 import React from 'react';
 import {render} from '@testing-library/react-native';
+import {useGoogleAccount} from '../ait/integrations/google/useGoogleAccount';
+
+jest.mock('../ait/integrations/google/useGoogleAccount', () => ({
+  useGoogleAccount: jest.fn(),
+}));
 
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
@@ -12,9 +17,9 @@ jest.mock('@react-navigation/native-stack', () => ({
       const {View} = require('react-native');
       return <View testID="navigator">{children}</View>;
     },
-    Screen: ({component: Component, ...props}: any) => {
+    Screen: ({name, options}: any) => {
       const {View} = require('react-native');
-      return <View testID={`screen-${props.name}`} />;
+      return <View testID={`screen-${name}`}>{options.headerRight?.()}</View>;
     },
   }),
 }));
@@ -58,6 +63,7 @@ jest.mock('../shared/commonUtil', () => jest.fn(() => ({})));
 import {HomeScreenLayout} from './HomeScreenLayout';
 
 describe('HomeScreenLayout', () => {
+  const mockUseGoogleAccount = useGoogleAccount as jest.Mock;
   const defaultProps = {
     navigation: {
       setOptions: jest.fn(),
@@ -67,7 +73,17 @@ describe('HomeScreenLayout', () => {
   } as any;
 
   it('should render home screen layout', () => {
+    mockUseGoogleAccount.mockReturnValue({profile: null});
     const {toJSON} = render(<HomeScreenLayout {...defaultProps} />);
     expect(toJSON()).toMatchSnapshot();
+  });
+
+  it.each([
+    [{name: 'Demo Student', email: 'student@example.org'}, 'Demo Student'],
+    [{name: ' ', email: 'student@example.org'}, 'student'],
+  ])('labels the profile button from %j', (profile, label) => {
+    mockUseGoogleAccount.mockReturnValue({profile});
+    const {getByRole} = render(<HomeScreenLayout {...defaultProps} />);
+    expect(getByRole('button', {name: label})).toBeTruthy();
   });
 });

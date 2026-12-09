@@ -14,6 +14,14 @@ install! 'cocoapods',
 
 prepare_react_native_project!
 
+# AIT environments (see ios/README or apps/mobile/ait/README.md). Without this,
+# CocoaPods treats unknown configurations as release builds.
+project 'Inji',
+  'Debug' => :debug, 'Release' => :release,
+  'Dev.Debug' => :debug, 'Dev.Release' => :release,
+  'UAT.Debug' => :debug, 'UAT.Release' => :release,
+  'Prod.Debug' => :debug, 'Prod.Release' => :release
+
 target 'Inji' do
   use_expo_modules!
   config = use_native_modules!

@@ -30,7 +30,9 @@ describe('AIT document dashboard', () => {
         renderCredential={renderCredential}
       />,
     );
-    fireEvent(screen.getByTestId('dashboardCarousel').parent!, 'layout', {
+    const carouselParent = screen.getByTestId('dashboardCarousel').parent;
+    if (!carouselParent) throw new Error('Carousel container is missing');
+    fireEvent(carouselParent, 'layout', {
       nativeEvent: {layout: {width: 390}},
     });
     fireEvent(screen.getByTestId('dashboardCarousel'), 'momentumScrollEnd', {

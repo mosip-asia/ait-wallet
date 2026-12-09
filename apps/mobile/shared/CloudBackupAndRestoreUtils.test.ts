@@ -45,6 +45,7 @@ jest.mock('react-native-cloud-storage', () => ({
 
 jest.mock('react-native-dotenv', () => ({
   GOOGLE_ANDROID_CLIENT_ID: 'test-client-id',
+  GOOGLE_WEB_CLIENT_ID: 'test-web-client-id',
 }));
 
 jest.mock('react-native-fs', () => ({
@@ -101,12 +102,19 @@ jest.mock('./api', () => ({
 }));
 
 import Cloud from './CloudBackupAndRestoreUtils';
+import {
+  configureGoogleSignin,
+  GOOGLE_DRIVE_SCOPES,
+} from '../ait/integrations/google/googleAuth';
+import {GoogleSignin} from '@react-native-google-signin/google-signin';
 
 describe('CloudBackupAndRestoreUtils', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     // Restore default implementations cleared by clearAllMocks
-    const {GoogleSignin} = require('@react-native-google-signin/google-signin');
+    const {GoogleSignin} = jest.requireMock(
+      '@react-native-google-signin/google-signin',
+    );
     GoogleSignin.getTokens.mockResolvedValue({
       accessToken: 'token',
       idToken: 'id',
@@ -117,14 +125,27 @@ describe('CloudBackupAndRestoreUtils', () => {
     });
     GoogleSignin.hasPlayServices.mockResolvedValue(true);
     GoogleSignin.clearCachedAccessToken.mockResolvedValue(undefined);
-    const {API} = require('./api');
+    const {API} = jest.requireMock('./api');
     API.getGoogleAccountProfileInfo.mockResolvedValue({
       email: 'test@example.com',
       picture: 'pic',
     });
-    const {isAndroid, isIOS} = require('./constants');
+    const {isAndroid, isIOS} = jest.requireMock('./constants');
     isAndroid.mockReturnValue(true);
     isIOS.mockReturnValue(false);
+  });
+
+  it('reuses wallet Google configuration without overwriting its Web ID or scopes', async () => {
+    configureGoogleSignin();
+    (GoogleSignin.signIn as jest.Mock).mockResolvedValueOnce({
+      scopes: GOOGLE_DRIVE_SCOPES,
+    });
+    expect(await Cloud.signIn()).toMatchObject({status: Cloud.status.SUCCESS});
+    expect(GoogleSignin.configure).toHaveBeenCalledTimes(1);
+    expect(GoogleSignin.configure).toHaveBeenCalledWith({
+      webClientId: 'test-web-client-id',
+      scopes: ['openid', 'email', 'profile', ...GOOGLE_DRIVE_SCOPES],
+    });
   });
 
   describe('Cloud class', () => {
@@ -154,9 +175,9 @@ describe('CloudBackupAndRestoreUtils', () => {
 
   describe('signIn - Android', () => {
     it('returns SUCCESS when Google sign in succeeds with required scopes', async () => {
-      const {
-        GoogleSignin,
-      } = require('@react-native-google-signin/google-signin');
+      const {GoogleSignin} = jest.requireMock(
+        '@react-native-google-signin/google-signin',
+      );
       GoogleSignin.signIn.mockResolvedValueOnce({
         scopes: [
           'https://www.googleapis.com/auth/drive.appdata',
@@ -169,10 +190,9 @@ describe('CloudBackupAndRestoreUtils', () => {
     });
 
     it('returns DECLINED when user cancels Google sign in', async () => {
-      const {
-        GoogleSignin,
-        statusCodes,
-      } = require('@react-native-google-signin/google-signin');
+      const {GoogleSignin, statusCodes} = jest.requireMock(
+        '@react-native-google-signin/google-signin',
+      );
       GoogleSignin.signIn.mockRejectedValueOnce({
         code: statusCodes.SIGN_IN_CANCELLED,
       });
@@ -181,18 +201,18 @@ describe('CloudBackupAndRestoreUtils', () => {
     });
 
     it('returns FAILURE on network error', async () => {
-      const {
-        GoogleSignin,
-      } = require('@react-native-google-signin/google-signin');
+      const {GoogleSignin} = jest.requireMock(
+        '@react-native-google-signin/google-signin',
+      );
       GoogleSignin.signIn.mockRejectedValueOnce(new Error('NETWORK_ERROR'));
       const result = await Cloud.signIn();
       expect(result.status).toBe('FAILURE');
     });
 
     it('returns DECLINED when user does not provide required scopes', async () => {
-      const {
-        GoogleSignin,
-      } = require('@react-native-google-signin/google-signin');
+      const {GoogleSignin} = jest.requireMock(
+        '@react-native-google-signin/google-signin',
+      );
       GoogleSignin.signIn.mockResolvedValueOnce({
         scopes: ['some_other_scope'],
       });
@@ -201,9 +221,9 @@ describe('CloudBackupAndRestoreUtils', () => {
     });
 
     it('returns FAILURE on generic error', async () => {
-      const {
-        GoogleSignin,
-      } = require('@react-native-google-signin/google-signin');
+      const {GoogleSignin} = jest.requireMock(
+        '@react-native-google-signin/google-signin',
+      );
       GoogleSignin.signIn.mockRejectedValueOnce(
         new Error('some unknown error'),
       );
@@ -212,16 +232,16 @@ describe('CloudBackupAndRestoreUtils', () => {
     });
 
     it('returns FAILURE when profileInfo throws after successful signIn', async () => {
-      const {
-        GoogleSignin,
-      } = require('@react-native-google-signin/google-signin');
+      const {GoogleSignin} = jest.requireMock(
+        '@react-native-google-signin/google-signin',
+      );
       GoogleSignin.signIn.mockResolvedValueOnce({
         scopes: [
           'https://www.googleapis.com/auth/drive.appdata',
           'https://www.googleapis.com/auth/drive.file',
         ],
       });
-      const {API} = require('./api');
+      const {API} = jest.requireMock('./api');
       API.getGoogleAccountProfileInfo.mockRejectedValueOnce(
         new Error('Profile fetch failed'),
       );
@@ -232,12 +252,12 @@ describe('CloudBackupAndRestoreUtils', () => {
 
   describe('signIn - iOS', () => {
     it('returns SUCCESS for iOS when apple auth succeeds', async () => {
-      const {isIOS, isAndroid} = require('./constants');
+      const {isIOS, isAndroid} = jest.requireMock('./constants');
       isIOS.mockReturnValue(true);
       isAndroid.mockReturnValue(false);
-      const {
-        appleAuth,
-      } = require('@invertase/react-native-apple-authentication');
+      const {appleAuth} = jest.requireMock(
+        '@invertase/react-native-apple-authentication',
+      );
       appleAuth.performRequest.mockResolvedValueOnce({
         email: 'test@apple.com',
         user: 'user123',
@@ -253,12 +273,12 @@ describe('CloudBackupAndRestoreUtils', () => {
     });
 
     it('returns DECLINED when iOS user cancels', async () => {
-      const {isIOS, isAndroid} = require('./constants');
+      const {isIOS, isAndroid} = jest.requireMock('./constants');
       isIOS.mockReturnValue(true);
       isAndroid.mockReturnValue(false);
-      const {
-        appleAuth,
-      } = require('@invertase/react-native-apple-authentication');
+      const {appleAuth} = jest.requireMock(
+        '@invertase/react-native-apple-authentication',
+      );
       appleAuth.Error = {CANCELED: '1001'};
       appleAuth.performRequest.mockRejectedValueOnce({code: '1001'});
       const result = await Cloud.signIn();
@@ -266,12 +286,12 @@ describe('CloudBackupAndRestoreUtils', () => {
     });
 
     it('returns FAILURE on iOS sign in error', async () => {
-      const {isIOS, isAndroid} = require('./constants');
+      const {isIOS, isAndroid} = jest.requireMock('./constants');
       isIOS.mockReturnValue(true);
       isAndroid.mockReturnValue(false);
-      const {
-        appleAuth,
-      } = require('@invertase/react-native-apple-authentication');
+      const {appleAuth} = jest.requireMock(
+        '@invertase/react-native-apple-authentication',
+      );
       appleAuth.Error = {CANCELED: '1001'};
       appleAuth.performRequest.mockRejectedValueOnce({code: '9999'});
       const result = await Cloud.signIn();
@@ -281,21 +301,21 @@ describe('CloudBackupAndRestoreUtils', () => {
 
   describe('getAccessToken', () => {
     it('returns access token when profile info succeeds', async () => {
-      const {isIOS, isAndroid} = require('./constants');
+      const {isIOS, isAndroid} = jest.requireMock('./constants');
       isAndroid.mockReturnValue(true);
       isIOS.mockReturnValue(false);
-      const {
-        GoogleSignin,
-      } = require('@react-native-google-signin/google-signin');
+      const {GoogleSignin} = jest.requireMock(
+        '@react-native-google-signin/google-signin',
+      );
       GoogleSignin.getTokens.mockResolvedValueOnce({accessToken: 'my-token'});
       const token = await Cloud.getAccessToken();
       expect(token).toBe('my-token');
     });
 
     it('throws on error', async () => {
-      const {
-        GoogleSignin,
-      } = require('@react-native-google-signin/google-signin');
+      const {GoogleSignin} = jest.requireMock(
+        '@react-native-google-signin/google-signin',
+      );
       GoogleSignin.getTokens.mockRejectedValueOnce(new Error('fail'));
       await expect(Cloud.getAccessToken()).rejects.toThrow();
     });
@@ -303,7 +323,7 @@ describe('CloudBackupAndRestoreUtils', () => {
 
   describe('downloadUnSyncedBackupFiles', () => {
     it('returns true for Android (no unsynced files)', async () => {
-      const {isIOS} = require('./constants');
+      const {isIOS} = jest.requireMock('./constants');
       isIOS.mockReturnValue(false);
       const result = await Cloud.downloadUnSyncedBackupFiles();
       expect(result).toBe(true);
@@ -330,10 +350,10 @@ describe('CloudBackupAndRestoreUtils', () => {
 
   describe('getAccessToken - error handling', () => {
     it('revokes and signs out on 401 UNAUTHENTICATED', async () => {
-      const {
-        GoogleSignin,
-      } = require('@react-native-google-signin/google-signin');
-      const {API} = require('./api');
+      const {GoogleSignin} = jest.requireMock(
+        '@react-native-google-signin/google-signin',
+      );
+      const {API} = jest.requireMock('./api');
       GoogleSignin.getTokens.mockResolvedValueOnce({accessToken: 'old-token'});
       API.getGoogleAccountProfileInfo.mockRejectedValueOnce(
         new Error('401 UNAUTHENTICATED'),
@@ -344,10 +364,10 @@ describe('CloudBackupAndRestoreUtils', () => {
     });
 
     it('refreshes token on 401 Unauthorized', async () => {
-      const {
-        GoogleSignin,
-      } = require('@react-native-google-signin/google-signin');
-      const {API} = require('./api');
+      const {GoogleSignin} = jest.requireMock(
+        '@react-native-google-signin/google-signin',
+      );
+      const {API} = jest.requireMock('./api');
       GoogleSignin.getTokens.mockResolvedValueOnce({
         accessToken: 'old-token',
         idToken: 'id',
@@ -363,10 +383,10 @@ describe('CloudBackupAndRestoreUtils', () => {
     });
 
     it('throws NETWORK_REQUEST_FAILED on network error', async () => {
-      const {
-        GoogleSignin,
-      } = require('@react-native-google-signin/google-signin');
-      const {API} = require('./api');
+      const {GoogleSignin} = jest.requireMock(
+        '@react-native-google-signin/google-signin',
+      );
+      const {API} = jest.requireMock('./api');
       GoogleSignin.getTokens.mockResolvedValueOnce({accessToken: 'old-token'});
       API.getGoogleAccountProfileInfo.mockRejectedValueOnce(
         new Error('NetworkError'),
@@ -379,7 +399,7 @@ describe('CloudBackupAndRestoreUtils', () => {
 
   describe('lastBackupDetails - Android', () => {
     it('returns backup details for a given filename', async () => {
-      const {CloudStorage} = require('react-native-cloud-storage');
+      const {CloudStorage} = jest.requireMock('react-native-cloud-storage');
       CloudStorage.stat.mockResolvedValueOnce({
         birthtimeMs: 1700000000000,
         size: 5242880,
@@ -390,7 +410,7 @@ describe('CloudBackupAndRestoreUtils', () => {
     });
 
     it('throws when no backup files exist', async () => {
-      const {CloudStorage} = require('react-native-cloud-storage');
+      const {CloudStorage} = jest.requireMock('react-native-cloud-storage');
       CloudStorage.readdir.mockResolvedValueOnce([]);
       await expect(Cloud.lastBackupDetails()).rejects.toThrow(
         'Backup files not available',
@@ -398,7 +418,7 @@ describe('CloudBackupAndRestoreUtils', () => {
     });
 
     it('selects the latest backup file', async () => {
-      const {CloudStorage} = require('react-native-cloud-storage');
+      const {CloudStorage} = jest.requireMock('react-native-cloud-storage');
       CloudStorage.readdir.mockResolvedValueOnce([
         'backup_1600000000000.zip',
         'backup_1700000000000.zip',
@@ -415,7 +435,7 @@ describe('CloudBackupAndRestoreUtils', () => {
 
   describe('removeOldDriveBackupFiles - Android', () => {
     it('removes old backup files but keeps current', async () => {
-      const {CloudStorage} = require('react-native-cloud-storage');
+      const {CloudStorage} = jest.requireMock('react-native-cloud-storage');
       CloudStorage.readdir.mockResolvedValueOnce([
         'backup_1600000000000.zip',
         'backup_1700000000000.zip',
@@ -429,8 +449,8 @@ describe('CloudBackupAndRestoreUtils', () => {
 
   describe('uploadBackupFileToDrive - Android', () => {
     it('uploads successfully on first try', async () => {
-      const {CloudStorage} = require('react-native-cloud-storage');
-      const {readFile} = require('react-native-fs');
+      const {CloudStorage} = jest.requireMock('react-native-cloud-storage');
+      const {readFile} = jest.requireMock('react-native-fs');
       readFile.mockResolvedValueOnce('base64content');
       CloudStorage.writeFile.mockResolvedValueOnce(undefined);
       CloudStorage.exists.mockResolvedValueOnce(true);
@@ -450,9 +470,9 @@ describe('CloudBackupAndRestoreUtils', () => {
 
   describe('downloadLatestBackup - Android', () => {
     it('downloads and writes backup file', async () => {
-      const {CloudStorage} = require('react-native-cloud-storage');
-      const {writeFile} = require('react-native-fs');
-      const fileStorage = require('./fileStorage').default;
+      const {CloudStorage} = jest.requireMock('react-native-cloud-storage');
+      const {writeFile} = jest.requireMock('react-native-fs');
+      const fileStorage = jest.requireMock('./fileStorage').default;
       CloudStorage.readdir.mockResolvedValueOnce(['backup_1700000000000.zip']);
       CloudStorage.readFile.mockResolvedValueOnce('base64filedata');
       fileStorage.exists.mockResolvedValueOnce(false);
@@ -463,7 +483,7 @@ describe('CloudBackupAndRestoreUtils', () => {
     });
 
     it('returns null when file content is empty', async () => {
-      const {CloudStorage} = require('react-native-cloud-storage');
+      const {CloudStorage} = jest.requireMock('react-native-cloud-storage');
       CloudStorage.readdir.mockResolvedValueOnce(['backup_1700000000000.zip']);
       CloudStorage.readFile.mockResolvedValueOnce('');
       const result = await Cloud.downloadLatestBackup();
@@ -471,7 +491,7 @@ describe('CloudBackupAndRestoreUtils', () => {
     });
 
     it('rejects with NO_BACKUP_FILE when no files available', async () => {
-      const {CloudStorage} = require('react-native-cloud-storage');
+      const {CloudStorage} = jest.requireMock('react-native-cloud-storage');
       CloudStorage.readdir.mockResolvedValueOnce([]);
       await expect(Cloud.downloadLatestBackup()).rejects.toEqual(
         expect.objectContaining({error: 'Backup files not available'}),
@@ -479,7 +499,7 @@ describe('CloudBackupAndRestoreUtils', () => {
     });
 
     it('rejects with NETWORK_REQUEST_FAILED on network error', async () => {
-      const {CloudStorage} = require('react-native-cloud-storage');
+      const {CloudStorage} = jest.requireMock('react-native-cloud-storage');
       CloudStorage.readdir.mockRejectedValueOnce(new Error('Network Error'));
       await expect(Cloud.downloadLatestBackup()).rejects.toEqual(
         expect.objectContaining({error: 'Network request failed'}),
@@ -487,9 +507,10 @@ describe('CloudBackupAndRestoreUtils', () => {
     });
 
     it('rejects with NO_BACKUP_FILE on ERR_DIRECTORY_NOT_FOUND', async () => {
-      const {CloudStorage} = require('react-native-cloud-storage');
-      const err: any = new Error('dir not found');
-      err.code = 'ERR_DIRECTORY_NOT_FOUND';
+      const {CloudStorage} = jest.requireMock('react-native-cloud-storage');
+      const err = Object.assign(new Error('dir not found'), {
+        code: 'ERR_DIRECTORY_NOT_FOUND',
+      });
       CloudStorage.readdir.mockRejectedValueOnce(err);
       await expect(Cloud.downloadLatestBackup()).rejects.toEqual(
         expect.objectContaining({error: 'Backup files not available'}),
@@ -499,9 +520,9 @@ describe('CloudBackupAndRestoreUtils', () => {
 
   describe('isSignedInAlready - Android', () => {
     it('returns isSignedIn true when silently signed in', async () => {
-      const {
-        GoogleSignin,
-      } = require('@react-native-google-signin/google-signin');
+      const {GoogleSignin} = jest.requireMock(
+        '@react-native-google-signin/google-signin',
+      );
       GoogleSignin.isSignedIn.mockResolvedValueOnce(false);
       GoogleSignin.signInSilently.mockResolvedValueOnce({});
       // profileInfo() calls getAccessToken() then API.getGoogleAccountProfileInfo()
@@ -511,18 +532,18 @@ describe('CloudBackupAndRestoreUtils', () => {
     });
 
     it('returns isSignedIn true when already signed in', async () => {
-      const {
-        GoogleSignin,
-      } = require('@react-native-google-signin/google-signin');
+      const {GoogleSignin} = jest.requireMock(
+        '@react-native-google-signin/google-signin',
+      );
       GoogleSignin.isSignedIn.mockResolvedValueOnce(true);
       const result = await Cloud.isSignedInAlready();
       expect(result.isSignedIn).toBe(true);
     });
 
     it('returns error on network failure', async () => {
-      const {
-        GoogleSignin,
-      } = require('@react-native-google-signin/google-signin');
+      const {GoogleSignin} = jest.requireMock(
+        '@react-native-google-signin/google-signin',
+      );
       GoogleSignin.isSignedIn.mockRejectedValueOnce(new Error('NETWORK_ERROR'));
       const result = await Cloud.isSignedInAlready();
       expect(result.isSignedIn).toBe(false);
@@ -532,10 +553,10 @@ describe('CloudBackupAndRestoreUtils', () => {
 
   describe('downloadUnSyncedBackupFiles - iOS', () => {
     it('downloads unsynced files on iOS', async () => {
-      const {isIOS, isAndroid} = require('./constants');
+      const {isIOS, isAndroid} = jest.requireMock('./constants');
       isIOS.mockReturnValue(true);
       isAndroid.mockReturnValue(false);
-      const {CloudStorage} = require('react-native-cloud-storage');
+      const {CloudStorage} = jest.requireMock('react-native-cloud-storage');
       CloudStorage.readdir.mockResolvedValueOnce([
         'backup_1700000000000.zip.icloud',
       ]);
@@ -548,10 +569,10 @@ describe('CloudBackupAndRestoreUtils', () => {
     });
 
     it('returns true when no unsynced files on iOS', async () => {
-      const {isIOS, isAndroid} = require('./constants');
+      const {isIOS, isAndroid} = jest.requireMock('./constants');
       isIOS.mockReturnValue(true);
       isAndroid.mockReturnValue(false);
-      const {CloudStorage} = require('react-native-cloud-storage');
+      const {CloudStorage} = jest.requireMock('react-native-cloud-storage');
       CloudStorage.readdir.mockResolvedValueOnce(['backup_1700000000000.zip']);
       const result = await Cloud.downloadUnSyncedBackupFiles();
       expect(result).toBe(true);
