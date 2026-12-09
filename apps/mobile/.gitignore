@@ -4,14 +4,10 @@ node_modules/
 .yalc/
 yalc.lock
 
-# Local overrides and secrets; public AIT environment files are allowed below
+# Local environment files
 .env
 .env.*
 !.env.example
-# Per-environment AIT config: public endpoints only, safe to commit
-!.env.dev
-!.env.uat
-!.env.prod
 
 # Expo and web outputs
 .expo/

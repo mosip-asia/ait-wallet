@@ -92,6 +92,40 @@ describe('shared Google authentication', () => {
       code: 'missingToken',
     });
   });
+  it('signs in and out on iOS with the registered iOS client', async () => {
+    await jest.isolateModulesAsync(async () => {
+      const platform = jest.requireMock('react-native').Platform;
+      const original = platform.OS;
+      const {GoogleSignin: sdk} = jest.requireMock(
+        '@react-native-google-signin/google-signin',
+      );
+      const env = jest.requireMock('react-native-dotenv');
+      const auth = jest.requireActual('./googleAuth');
+      Object.defineProperty(platform, 'OS', {configurable: true, value: 'ios'});
+      env.GOOGLE_IOS_CLIENT_ID = 'ios-client';
+      sdk.signIn.mockResolvedValue({idToken: 'id-token', user});
+      try {
+        await expect(auth.signInWithGoogle()).resolves.toMatchObject({
+          idToken: 'id-token',
+          backendVerified: false,
+        });
+        expect(sdk.configure).toHaveBeenCalledWith({
+          iosClientId: 'ios-client',
+          webClientId: 'web-client',
+          scopes: ['openid', 'email', 'profile', ...GOOGLE_DRIVE_SCOPES],
+        });
+        expect(sdk.hasPlayServices).not.toHaveBeenCalled();
+        await auth.signOutFromGoogle();
+        expect(sdk.signOut).toHaveBeenCalledTimes(1);
+      } finally {
+        delete env.GOOGLE_IOS_CLIENT_ID;
+        Object.defineProperty(platform, 'OS', {
+          configurable: true,
+          value: original,
+        });
+      }
+    });
+  });
   it('reports unavailable Play Services before requesting sign-in', async () => {
     (GoogleSignin.hasPlayServices as jest.Mock).mockResolvedValue(false);
     await expect(signInWithGoogle()).rejects.toMatchObject({

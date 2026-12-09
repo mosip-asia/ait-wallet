@@ -76,6 +76,8 @@ refer [here](https://docs.mosip.io/inji/inji-wallet/technical-overview/backend-s
 
 Each environment is its own app (Android flavors `aitDev` / `aitUat` / `aitProd`, iOS schemes `AIT Dev` / `AIT UAT` / `AIT Prod`) with its own env file (`.env.dev`, `.env.uat`, `.env.prod`).
 
+Copy `.env.example` to the env file for the build you use and fill in that environment's values before starting Metro.
+
 ```bash
 npm run start:dev     # terminal 1: Metro with dev settings
 npm run android:dev   # terminal 2: installs "AIT Wallet Dev"
@@ -84,7 +86,7 @@ npm run ios:dev       # or iOS simulator (run `cd ios && pod install` once first
 
 - Swap `dev` for `uat` or `prod`. Always restart Metro with the **matching** `start:<env>`, or the app gets the wrong backend.
 - Release builds: `npm run build:android:<env>` (APK) or `npm run build:ios:<env>` (Xcode archive, needs an Apple team + provisioning profile).
-- Google sign-in only works in dev for now. Your machine's signing SHA-1 must be registered in Google Cloud (`cd android && ./gradlew signingReport`).
+- Google sign-in requires OAuth client IDs in the local env file. On Android, register the build's signing SHA-1 in Google Cloud (`cd android && ./gradlew signingReport`).
 
 Details: [`ait/README.md`](./ait/README.md#environments-dev--uat--prod).
 

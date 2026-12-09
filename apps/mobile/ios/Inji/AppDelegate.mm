@@ -2,6 +2,7 @@
 
 #import <React/RCTBundleURLProvider.h>
 #import <React/RCTLinkingManager.h>
+#import <RNGoogleSignin/RNGoogleSignin.h>
 
 #import <ExpoModulesCore-Swift.h>
 #import "Inji-Swift.h"
@@ -56,6 +57,9 @@ typedef NS_ENUM(NSInteger, URLScheme) {
 
 // Linking API
 - (BOOL)application:(UIApplication *)application openURL:(NSURL *)url options:(NSDictionary<UIApplicationOpenURLOptionsKey,id> *)options {
+  if ([RNGoogleSignin application:application openURL:url options:options]) {
+    return YES;
+  }
   [self handleIntent:url];
   return [super application:application openURL:url options:options] || [RCTLinkingManager application:application openURL:url options:options];
 }

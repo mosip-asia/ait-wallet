@@ -36,7 +36,9 @@ Each AIT backend environment has an Android flavor, an iOS scheme and an env fil
 | uat | `aitUat` | `ai4dpi.ait.ac.th.uat` | `.env.uat` | `trust-uat` / `issuer-uat` |
 | prod | `aitProd` | `ai4dpi.ait.ac.th` | `.env.prod` | placeholders until prod is published |
 
-Run against dev (two terminals):
+From `apps/mobile`, copy `.env.example` to the file for your target environment
+and replace the example values. For Dev, run `cp .env.example .env.dev` if you
+need to create the file. Start Metro and the app in separate terminals.
 
 ```bash
 npm run start:dev     # Metro with APP_ENV=dev (resets the cache)
@@ -45,7 +47,7 @@ npm run android:dev   # installs "AIT Wallet Dev"
 
 - Env values are baked into the JS bundle, so **always restart Metro with the matching `start:<env>`** when switching; the script resets the cache for you.
 - `.env.<env>` wins over your personal `.env`; keys it does not set fall back to `.env`.
-- The env files hold **public endpoints only** and are committed. Never put secrets in them.
+- Git ignores the local env files. Use public endpoints and OAuth client IDs because the build bundles their values into the app.
 - The OAuth redirect scheme stays `io.mosip.residentapp.inji` for every flavor (the issuer's Keycloak client is registered against it), so with several flavors installed Android may ask which app should open the login redirect.
 - Release builds: `npm run build:android:<env>`. If a release APK shows the wrong backend, clear Metro's cache and rebuild.
 
@@ -73,8 +75,8 @@ npm run ios:dev                  # terminal 2: simulator, "AIT Wallet Dev"
 
 Set `GOOGLE_WEB_CLIENT_ID` to a **Web application** OAuth client ID in the active
 env file, then restart Metro with the matching `npm run start:<env>` command.
-The dev Web client ID is configured in `.env.dev`; UAT/prod stay empty until registered. OAuth client IDs are public;
-never add a client secret. Register an Android OAuth client for the actual package
+The Android SDK uses this ID to request the ID token required by wallet sign-in.
+Register an Android OAuth client for the actual package
 and signing certificate SHA-1 for each build you use:
 
 - Dev: `ai4dpi.ait.ac.th.dev`
@@ -100,12 +102,13 @@ use `io.mosip.residentapp.inji`.
 
 Release bundle tasks reject a missing or mismatched `APP_ENV` and track the selected
 env files as Gradle inputs. Debug AIT variants use Metro, so run the matching
-`start:<env>` alongside `android:<env>`. `.env.<env>.local` can override the public
-configuration for local testing. Production endpoints are placeholders and must
-be confirmed before producing a deployable production build.
+`start:<env>` alongside `android:<env>`. `.env.<env>.local` can override the
+environment configuration for local testing.
 
-Current Google wallet sign-in is Android-only. iOS requires a registered iOS OAuth
-client and native callback setup before enabling Google sign-in; the app displays
-a setup message instead of invoking an unconfigured iOS SDK. Real Android login
-is blocked until Google Cloud has the current dev package/SHA-1 registration.
-Jest mocks validate the client flow, not the Google Cloud registrations.
+The AIT Dev iOS scheme uses the iOS OAuth client in `.env.dev` and the reversed
+client ID in the Xcode build settings. Start Metro with `npm run start:dev` and
+launch with `npm run ios:dev`. UAT and Prod need their own iOS OAuth clients and
+callback schemes before Google sign-in can be enabled.
+Android sign-in requires a Google Cloud registration for the actual Dev package
+and signing SHA-1. Jest mocks validate the client flow and do not exercise Google
+Cloud registrations.

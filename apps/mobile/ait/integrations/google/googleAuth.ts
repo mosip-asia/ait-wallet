@@ -3,7 +3,7 @@ import {
   statusCodes,
 } from '@react-native-google-signin/google-signin';
 import {Platform} from 'react-native';
-import {GOOGLE_WEB_CLIENT_ID} from 'react-native-dotenv';
+import {GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID} from 'react-native-dotenv';
 
 export const GOOGLE_DRIVE_SCOPES = [
   'https://www.googleapis.com/auth/drive.appdata',
@@ -14,8 +14,11 @@ let configured = false;
 /** Google configuration is global. Wallet sign-in and Drive must share it. */
 export function configureGoogleSignin(): void {
   if (configured) return;
+  const iosClientId =
+    Platform.OS === 'ios' ? GOOGLE_IOS_CLIENT_ID?.trim() : undefined;
   const options = {
     scopes: ['openid', 'email', 'profile', ...GOOGLE_DRIVE_SCOPES],
+    ...(iosClientId ? {iosClientId} : {}),
     ...(GOOGLE_WEB_CLIENT_ID?.trim()
       ? {webClientId: GOOGLE_WEB_CLIENT_ID.trim()}
       : {}),
@@ -45,7 +48,9 @@ export function googleErrorCode(error: unknown): string {
 }
 
 export async function signInWithGoogle() {
-  if (Platform.OS !== 'android')
+  if (Platform.OS !== 'android' && Platform.OS !== 'ios')
+    throw new GoogleAccountError('notConfigured');
+  if (Platform.OS === 'ios' && !GOOGLE_IOS_CLIENT_ID?.trim())
     throw new GoogleAccountError('iosNotConfigured');
   if (!GOOGLE_WEB_CLIENT_ID?.trim())
     throw new GoogleAccountError('notConfigured');
@@ -71,7 +76,8 @@ export async function signInWithGoogle() {
 }
 
 export async function signOutFromGoogle(): Promise<void> {
-  if (Platform.OS !== 'android') return;
+  if (Platform.OS !== 'android' && Platform.OS !== 'ios') return;
+  if (Platform.OS === 'ios' && !GOOGLE_IOS_CLIENT_ID?.trim()) return;
   configureGoogleSignin();
   // Signing out must not revoke the Drive permissions already granted by the user.
   await GoogleSignin.signOut();

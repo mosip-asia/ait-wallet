@@ -46,6 +46,7 @@ declare module 'react-native-dotenv' {
   export const GOOGLE_ANDROID_CLIENT_ID: string;
   /** Public Web OAuth client ID used to request a Google ID token. */
   export const GOOGLE_WEB_CLIENT_ID: string;
+  export const GOOGLE_IOS_CLIENT_ID: string | undefined;
 
   /**
    * Flag for Toggling for Liveness Detection
