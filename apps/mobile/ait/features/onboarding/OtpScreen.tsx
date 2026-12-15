@@ -15,6 +15,7 @@ export const OtpScreen: React.FC<RootRouteProps> = ({navigation, route}) => {
 
   return (
     <AitScreen
+      avoidKeyboard
       title="Verify your number"
       subtitle={`Enter the 6-digit code we sent to ${phone}.`}
       footer={
@@ -33,7 +34,16 @@ export const OtpScreen: React.FC<RootRouteProps> = ({navigation, route}) => {
         </>
       }>
       <View style={styles.block}>
-        <AitOtpInput testID="otpInput" value={code} onChangeText={setCode} />
+        <AitOtpInput
+          testID="otpInput"
+          value={code}
+          onChangeText={value => {
+            setCode(value);
+            if (value.length === 6 && code.length < 6) {
+              navigation.navigate('Terms');
+            }
+          }}
+        />
         <Pressable onPress={() => setResent(true)} style={styles.resend}>
           <Text style={[styles.resendText, {color: theme.colors.primary}]}>
             {resent ? 'Code resent' : 'Resend OTP'}

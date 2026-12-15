@@ -1,5 +1,7 @@
 import React from 'react';
 import {
+  KeyboardAvoidingView,
+  Platform,
   SafeAreaView,
   ScrollView,
   StatusBar,
@@ -16,6 +18,7 @@ interface Props {
   children: React.ReactNode;
   footer?: React.ReactNode;
   contentStyle?: ViewStyle;
+  avoidKeyboard?: boolean;
 }
 
 /** White canvas, generous spacing, optional pinned footer for the primary CTA. */
@@ -25,12 +28,16 @@ export const AitScreen: React.FC<Props> = ({
   children,
   footer,
   contentStyle,
+  avoidKeyboard = false,
 }) => {
   const theme = useTheme();
   return (
     <SafeAreaView style={[styles.safe, {backgroundColor: theme.colors.surface}]}>
       <StatusBar barStyle="dark-content" backgroundColor={theme.colors.surface} />
-      <View style={styles.container}>
+      <KeyboardAvoidingView
+        style={styles.container}
+        enabled={avoidKeyboard && Platform.OS === 'ios'}
+        behavior="padding">
         <ScrollView
           style={styles.flex}
           contentContainerStyle={styles.scrollContent}
@@ -49,7 +56,7 @@ export const AitScreen: React.FC<Props> = ({
           <View style={[styles.content, contentStyle]}>{children}</View>
         </ScrollView>
         {footer ? <View style={styles.footer}>{footer}</View> : null}
-      </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };

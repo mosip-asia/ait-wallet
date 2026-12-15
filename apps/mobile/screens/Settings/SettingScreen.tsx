@@ -1,5 +1,11 @@
 import React from 'react';
-import {Platform, Pressable} from 'react-native';
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text as NativeText,
+  View,
+} from 'react-native';
 import {Icon, ListItem, Switch} from 'react-native-elements';
 import {Column, Row, Text} from '../../components/ui';
 import {Theme} from '../../components/ui/styleUtils';
@@ -18,6 +24,8 @@ import {SvgImage} from '../../components/ui/svg';
 import {DataBackupAndRestore} from './DataBackupAndRestore';
 import {BannerNotificationContainer} from '../../components/BannerNotificationContainer';
 import {SettingsKeyManagementScreen} from './SettingsKeyManagement';
+import {useGoogleAccount} from '../../ait/integrations/google/useGoogleAccount';
+import {palette, radius, spacing} from '../../ait/theme/tokens';
 
 const LanguageSetting: React.FC = () => {
   const {t} = useTranslation('SettingScreen');
@@ -54,6 +62,14 @@ export const SettingScreen: React.FC<
 > = props => {
   const {t} = useTranslation('SettingScreen');
   const controller = useSettingsScreen(props);
+  const {profile} = useGoogleAccount();
+  const name = profile?.name?.trim() || profile?.email?.split('@')[0]?.trim();
+  const initials = name
+    ?.split(/\s+/)
+    .slice(0, 2)
+    .map(part => Array.from(part)[0])
+    .join('')
+    .toLocaleUpperCase();
 
   const updateRegistry = items => {
     controller.UPDATE_CREDENTIAL_REGISTRY(items[0].value, items[1].value);
@@ -79,6 +95,27 @@ export const SettingScreen: React.FC<
       </Pressable>
       <BannerNotificationContainer />
       <ScrollView {...testIDProps('settingsScreen')}>
+        {!!name && (
+          <View style={styles.profileHeader}>
+            <View
+              style={styles.monogram}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants">
+              <NativeText
+                style={styles.initials}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.3}>
+                {initials}
+              </NativeText>
+            </View>
+            <NativeText
+              testID="settingsGreeting"
+              accessibilityRole="header"
+              style={styles.greeting}>
+              {t('greeting', {name})}
+            </NativeText>
+          </View>
+        )}
         <Column
           style={{display: Platform.OS !== 'ios' ? 'flex' : 'none'}}
           backgroundColor={Theme.Colors.lightGreyBackgroundColor}>
@@ -224,3 +261,35 @@ interface SettingProps {
   testID?: string;
   triggerComponent: React.ReactElement;
 }
+
+const styles = StyleSheet.create({
+  profileHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    margin: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    backgroundColor: palette.primary + '0D',
+  },
+  monogram: {
+    width: 48,
+    height: 48,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: palette.primary + '1A',
+  },
+  initials: {
+    color: palette.primary,
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  greeting: {
+    flex: 1,
+    color: palette.primaryDark,
+    fontSize: 23,
+    fontWeight: '700',
+    lineHeight: 29,
+  },
+});

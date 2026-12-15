@@ -2,25 +2,118 @@
 
 exports[`SplashScreen should render splash screen 1`] = `
 <View
+  backgroundColor="#FFFFFF"
   crossAlign="center"
+  fill={true}
   style={
     {
-      "flex": 1,
-      "height": 1334,
       "justifyContent": "center",
-      "width": 750,
     }
   }
 >
-  <Image
-    resizeMode="stretch"
-    source=""
+  <RNSVGSvgViewAndroid
+    accessibilityLabel="AIT Wallet"
+    align="xMidYMid"
+    bbHeight={64}
+    bbWidth={280}
+    focusable={false}
+    height={64}
+    meetOrSlice={0}
+    minX={0}
+    minY={0}
     style={
-      {
-        "height": 450,
-        "width": 400,
-      }
+      [
+        {
+          "backgroundColor": "transparent",
+          "borderWidth": 0,
+        },
+        {
+          "flex": 0,
+          "height": 64,
+          "width": 280,
+        },
+      ]
     }
-  />
+    vbHeight={64}
+    vbWidth={280}
+    width={280}
+  >
+    <RNSVGGroup
+      fill={
+        {
+          "payload": 4278190080,
+          "type": 0,
+        }
+      }
+    >
+      <RNSVGRect
+        fill={
+          {
+            "payload": 4278934836,
+            "type": 0,
+          }
+        }
+        height={64}
+        propList={
+          [
+            "fill",
+          ]
+        }
+        width={280}
+        x={0}
+        y={0}
+      />
+      <RNSVGText
+        content={null}
+        dx={[]}
+        dy={[]}
+        fill={
+          {
+            "payload": 4294967295,
+            "type": 0,
+          }
+        }
+        font={
+          {
+            "fontSize": 28,
+            "fontWeight": "700",
+            "textAnchor": "middle",
+          }
+        }
+        propList={
+          [
+            "fill",
+          ]
+        }
+        rotate={[]}
+        x={
+          [
+            140,
+          ]
+        }
+        y={
+          [
+            42,
+          ]
+        }
+      >
+        <RNSVGTSpan
+          content="AIT Wallet"
+          dx={[]}
+          dy={[]}
+          fill={
+            {
+              "payload": 4278190080,
+              "type": 0,
+            }
+          }
+          font={{}}
+          rotate={[]}
+          x={[]}
+          y={[]}
+        />
+      </RNSVGText>
+    </RNSVGGroup>
+  </RNSVGSvgViewAndroid>
 </View>
 `;

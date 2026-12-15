@@ -5,7 +5,6 @@ import {HistoryScreen} from '../screens/History/HistoryScreen';
 import i18n from '../i18n';
 import {BOTTOM_TAB_ROUTES} from './routesConstants';
 import {HomeScreenLayout} from '../screens/HomeScreenLayout';
-import {Theme} from '../components/ui/styleUtils';
 import {SettingScreen} from '../screens/Settings/SettingScreen';
 
 const home: TabScreen = {
@@ -32,12 +31,6 @@ const history: TabScreen = {
   component: HistoryScreen,
   icon: 'history',
   options: {
-    headerTitleAlign: 'left',
-    headerTitleStyle: {
-      ...Theme.Styles.HistoryHeaderTitleStyle,
-      fontSize: 18,
-      marginTop: 0,
-    },
     title: i18n.t('MainLayout:history'),
   },
 };
@@ -47,12 +40,6 @@ const settings: TabScreen = {
   component: SettingScreen,
   icon: 'settings',
   options: {
-    headerTitleAlign: 'left',
-    headerTitleStyle: {
-      fontSize: 26,
-      fontFamily: 'Montserrat_600SemiBold',
-      marginTop: 15,
-    },
     title: i18n.t('MainLayout:settings'),
   },
 };

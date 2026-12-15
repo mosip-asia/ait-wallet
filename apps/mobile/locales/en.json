@@ -189,6 +189,7 @@
   },
   "SettingScreen": {
     "header": "Settings",
+    "greeting": "Hi, {{name}}",
     "injiAsVerifierApp": "Inji as verifier app",
     "receiveCard": "Receive Card",
     "basicSettings": "Basic settings",
@@ -764,7 +765,7 @@
     "sandboxDescription": "Add an Insurance or Mock Identity credential.",
     "banner": "Asian Institute of Technology",
     "documents": "Documents",
-    "studentId": "STUDENT IDENTIFICATION CARD",
+    "studentId": "Student Identification Card",
     "addStudentId": "Add Student ID Card +",
     "transcript": "Transcript",
     "addTranscript": "Add transcript +",
@@ -1351,6 +1352,7 @@
   },
   "WelcomeScreen": {
     "title": "Open Source Identity Solution",
+    "walletWelcome": "Welcome to AIT Wallet",
     "unlockApplication": "Unlock Application",
     "failedToReadKeys": "Failed to read keys",
     "retryRead": "Want to retry?",

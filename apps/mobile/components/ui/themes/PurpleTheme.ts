@@ -765,10 +765,9 @@ export const PurpleTheme = {
       maxWidth: '80%',
       overflow: 'hidden',
     },
-    HistoryHeaderTitleStyle: {
-      fontSize: 26,
+    TabHeaderTitleStyle: {
+      fontSize: 18,
       fontFamily: 'Montserrat_600SemiBold',
-      marginTop: isIOS() ? 5 : 15,
     },
     tabBarIconCopilot: {
       flex: 1,

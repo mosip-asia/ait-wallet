@@ -61,6 +61,7 @@ export const AitTransactionHistory: React.FC<Props> = ({
   const [oldestFirst, setOldestFirst] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [outcome, setOutcome] = useState('all');
+  const closeFilter = () => setFilterOpen(false);
   const issuers = Array.from(
     new Set(
       activities
@@ -168,7 +169,7 @@ export const AitTransactionHistory: React.FC<Props> = ({
         transparent
         animationType="slide"
         onRequestClose={() => setSelected(null)}>
-        <View style={styles.scrim}>
+        <View style={[styles.sheetContainer, styles.scrim]}>
           <View style={styles.sheet} accessibilityViewIsModal>
             <Pressable
               accessibilityRole="button"
@@ -216,10 +217,27 @@ export const AitTransactionHistory: React.FC<Props> = ({
         visible={filterOpen}
         transparent
         animationType="slide"
-        onRequestClose={() => setFilterOpen(false)}>
-        <View style={styles.scrim}>
-          <View style={styles.sheet} accessibilityViewIsModal>
-            <Text style={styles.heading}>{t('filter')}</Text>
+        onRequestClose={closeFilter}>
+        <View style={styles.sheetContainer}>
+          <Pressable
+            testID="filterBackdrop"
+            accessible={false}
+            style={StyleSheet.absoluteFill}
+            onPress={closeFilter}
+          />
+          <View
+            style={styles.sheet}
+            accessibilityViewIsModal
+            onAccessibilityEscape={closeFilter}>
+            <View style={styles.filterHeader}>
+              <Text style={styles.heading}>{t('filter')}</Text>
+              <Pressable
+                accessibilityRole="button"
+                style={styles.back}
+                onPress={closeFilter}>
+                <Text style={styles.chipText}>{t('close')}</Text>
+              </Pressable>
+            </View>
             {['all', 'approved', 'rejected', 'failed', 'recorded'].map(
               value => (
                 <Pressable
@@ -229,7 +247,7 @@ export const AitTransactionHistory: React.FC<Props> = ({
                   style={styles.back}
                   onPress={() => {
                     setOutcome(value);
-                    setFilterOpen(false);
+                    closeFilter();
                   }}>
                   <Text style={styles.chipText}>
                     {t(value)}
@@ -238,12 +256,6 @@ export const AitTransactionHistory: React.FC<Props> = ({
                 </Pressable>
               ),
             )}
-            <Pressable
-              accessibilityRole="button"
-              style={styles.back}
-              onPress={() => setFilterOpen(false)}>
-              <Text style={styles.chipText}>{t('close')}</Text>
-            </Pressable>
           </View>
         </View>
       </Modal>
@@ -290,7 +302,8 @@ const styles = StyleSheet.create({
     color: palette.textMuted,
     paddingVertical: spacing.xl,
   },
-  scrim: {flex: 1, justifyContent: 'flex-end', backgroundColor: '#00000066'},
+  sheetContainer: {flex: 1, justifyContent: 'flex-end'},
+  scrim: {backgroundColor: '#00000066'},
   sheet: {
     maxHeight: '85%',
     backgroundColor: palette.surfaceWhite,
@@ -300,6 +313,11 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl,
   },
   back: {padding: spacing.md, minHeight: 48},
+  filterHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
   details: {padding: spacing.md},
   heading: {
     color: palette.textPrimary,

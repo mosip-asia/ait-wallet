@@ -68,4 +68,25 @@ describe('AIT transaction history', () => {
     fireEvent.press(screen.getByText('failed'));
     expect(screen.getByText('noMatches')).toBeTruthy();
   });
+
+  it('dismisses the filter by tapping outside and keeps the selected outcome', () => {
+    const screen = render(
+      <AitTransactionHistory
+        activities={activities}
+        refreshing={false}
+        onRefresh={jest.fn()}
+        renderActivity={renderActivity}
+      />,
+    );
+    const open = () => fireEvent.press(screen.getByLabelText('filter'));
+    open();
+    fireEvent.press(screen.getByText('rejected'));
+    open();
+    fireEvent.press(
+      screen.getByTestId('filterBackdrop', {includeHiddenElements: true}),
+    );
+    expect(screen.queryByText('close')).toBeNull();
+    expect(screen.getAllByTestId('transactionRow')).toHaveLength(1);
+    expect(screen.getByText('USER_DECLINED_CONSENT')).toBeTruthy();
+  });
 });

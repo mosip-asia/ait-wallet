@@ -1,5 +1,23 @@
 import React from 'react';
 import {render, fireEvent} from '@testing-library/react-native';
+import {useGoogleAccount} from '../../ait/integrations/google/useGoogleAccount';
+
+jest.mock('../../ait/integrations/google/useGoogleAccount', () => ({
+  useGoogleAccount: jest.fn(),
+}));
+
+jest.mock('react-i18next', () => ({
+  initReactI18next: {type: '3rdParty', init: () => {}},
+  useTranslation: () => ({
+    t: (key: string, options?: {name: string}) =>
+      key === 'greeting'
+        ? require('../../locales/en.json').SettingScreen.greeting.replace(
+            '{{name}}',
+            options?.name ?? '',
+          )
+        : key,
+  }),
+}));
 
 const mockSettingsController = {
   alertMsg: '',
@@ -114,11 +132,20 @@ describe('SettingScreen', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    (useGoogleAccount as jest.Mock).mockReturnValue({profile: null});
   });
 
   it('should render settings screen', () => {
     const {toJSON} = render(<SettingScreen {...defaultProps} />);
     expect(toJSON()).toMatchSnapshot();
+  });
+  it.each([
+    [{name: ' Demo Student ', email: 'student@example.org'}, 'Demo Student'],
+    [{name: ' ', email: 'student@example.org'}, 'student'],
+  ])('greets the signed-in profile %j', (profile, name) => {
+    (useGoogleAccount as jest.Mock).mockReturnValue({profile});
+    const {getByText} = render(<SettingScreen {...defaultProps} />);
+    expect(getByText(`Hi, ${name}`)).toBeTruthy();
   });
 
   it('should call TOGGLE_BIOMETRIC when switch is toggled', () => {

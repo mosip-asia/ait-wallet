@@ -22,7 +22,7 @@ export const SplashScreen: React.FC<RootRouteProps> = props => {
       fill
       backgroundColor={palette.surfaceWhite}
       style={{justifyContent: 'center'}}>
-      <AitLogo width={280} height={82} />
+      <AitLogo />
     </Column>
   );
 };

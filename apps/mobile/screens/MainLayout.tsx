@@ -14,7 +14,7 @@ import testIDProps from '../shared/commonUtil';
 import {SvgImage} from '../components/ui/svg';
 import {isAndroidVersionBelow, isIOS} from '../shared/constants';
 import {CopilotProvider} from 'react-native-copilot';
-import {Pressable, Text, View} from 'react-native';
+import {View} from 'react-native';
 import {CopilotTooltip} from '../components/CopilotTooltip';
 import {Copilot} from '../components/ui/Copilot';
 import LinearGradient from 'react-native-linear-gradient';
@@ -42,6 +42,9 @@ export const MainLayout: React.FC = () => {
     tabBarShowLabel: true,
     ...Theme.BottomTabBarStyle,
     tabBarActiveTintColor: palette.primary,
+    headerTitleAlign: 'left',
+    headerTitleStyle: Theme.Styles.TabHeaderTitleStyle,
+    headerShadowVisible: false,
   };
   const navigation = useNavigation<ScanLayoutNavigation>();
 
@@ -99,30 +102,6 @@ export const MainLayout: React.FC = () => {
             }}
             options={{
               ...route.options,
-              headerLeft: () => (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="AIT Wallet"
-                  onPress={() => navigation.navigate(BOTTOM_TAB_ROUTES.home)}
-                  style={{
-                    paddingHorizontal: 12,
-                    minWidth: 44,
-                    minHeight: 44,
-                    justifyContent: 'center',
-                  }}>
-                  <Text
-                    style={{
-                      color: palette.primary,
-                      fontWeight: '600',
-                      fontSize:
-                        route.name === BOTTOM_TAB_ROUTES.history ? 28 : 14,
-                    }}>
-                    {route.name === BOTTOM_TAB_ROUTES.history
-                      ? '‹'
-                      : '‹ AIT Wallet'}
-                  </Text>
-                </Pressable>
-              ),
               title: t(route.name),
               tabBarIcon: ({focused}) => (
                 <Column

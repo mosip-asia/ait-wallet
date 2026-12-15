@@ -6,7 +6,7 @@ type LogoProps = SvgProps & {color1?: string; color2?: string};
 
 /** Wallet wordmark; credential issuer logos continue to come from metadata. */
 export const AitLogo: React.FC<LogoProps> = ({
-  width = 220,
+  width = 280,
   height = 64,
   color1: _color1,
   color2: _color2,
@@ -15,21 +15,18 @@ export const AitLogo: React.FC<LogoProps> = ({
   <Svg
     width={width}
     height={height}
-    viewBox="0 0 220 64"
+    viewBox="0 0 280 64"
     accessibilityLabel="AIT Wallet"
     {...props}>
-    <Rect width={64} height={64} rx={16} fill={palette.primary} />
+    <Rect width={280} height={64} fill={palette.primary} />
     <Text
-      x={32}
-      y={41}
+      x={140}
+      y={42}
       textAnchor="middle"
-      fontSize={25}
-      fontWeight="800"
+      fontSize={28}
+      fontWeight="700"
       fill={palette.surfaceWhite}>
-      AIT
-    </Text>
-    <Text x={78} y={42} fontSize={33} fontWeight="700" fill={palette.primary}>
-      Wallet
+      AIT Wallet
     </Text>
   </Svg>
 );

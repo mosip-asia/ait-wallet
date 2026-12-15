@@ -17,12 +17,6 @@ export const AitPinScreen: React.FC<RootRouteProps> = ({navigation}) => {
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    if (stage === 'enter' && pin.length === 6) {
-      setStage('confirm');
-    }
-  }, [pin, stage]);
-
-  useEffect(() => {
     let active = true;
     if (stage === 'confirm' && confirm.length === 6) {
       if (confirm === pin) {
@@ -55,6 +49,7 @@ export const AitPinScreen: React.FC<RootRouteProps> = ({navigation}) => {
 
   return (
     <AitScreen
+      avoidKeyboard
       title={isEnter ? 'Create your PIN' : 'Confirm your PIN'}
       subtitle={
         isEnter
@@ -66,11 +61,18 @@ export const AitPinScreen: React.FC<RootRouteProps> = ({navigation}) => {
           <ActivityIndicator color={theme.colors.primary} />
         ) : (
           <AitOtpInput
-            key={stage}
             testID={isEnter ? 'pinEnter' : 'pinConfirm'}
             mask
             value={isEnter ? pin : confirm}
-            onChangeText={isEnter ? setPin : setConfirm}
+            onChangeText={value => {
+              setError('');
+              if (isEnter) {
+                setPin(value);
+                if (value.length === 6) setStage('confirm');
+              } else {
+                setConfirm(value);
+              }
+            }}
           />
         )}
         {error ? (

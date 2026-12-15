@@ -17,6 +17,8 @@ interface Props {
   keyboardType?: KeyboardTypeOptions;
   maxLength?: number;
   testID?: string;
+  autoFocus?: boolean;
+  onSubmitEditing?: () => void;
 }
 
 /** Labeled input with an optional static prefix (e.g. a dial code). */
@@ -29,6 +31,8 @@ export const AitTextField: React.FC<Props> = ({
   keyboardType = 'default',
   maxLength,
   testID,
+  autoFocus,
+  onSubmitEditing,
 }) => {
   const theme = useTheme();
   return (
@@ -57,6 +61,9 @@ export const AitTextField: React.FC<Props> = ({
           placeholderTextColor={theme.colors.textMuted}
           keyboardType={keyboardType}
           maxLength={maxLength}
+          autoFocus={autoFocus}
+          returnKeyType={onSubmitEditing ? 'next' : undefined}
+          onSubmitEditing={onSubmitEditing}
         />
       </View>
     </View>

@@ -33,9 +33,15 @@ export const PhoneEntryScreen: React.FC<RootRouteProps> = ({navigation}) => {
 
   const digits = phone.replace(/\D/g, '');
   const canContinue = digits.length >= 8;
+  const continueWithPhone = () => {
+    if (canContinue && !account.busy) {
+      navigation.navigate('Otp', {phone: `+66 ${phone}`});
+    }
+  };
 
   return (
     <AitScreen
+      avoidKeyboard
       title="Welcome to AIT Wallet"
       subtitle="Your verifiable credentials, secured on your device."
       footer={
@@ -44,7 +50,7 @@ export const PhoneEntryScreen: React.FC<RootRouteProps> = ({navigation}) => {
             testID="continuePhone"
             label="Continue with Phone Number"
             disabled={!canContinue || account.busy}
-            onPress={() => navigation.navigate('Otp', {phone: `+66 ${phone}`})}
+            onPress={continueWithPhone}
           />
           <AitButton
             testID="continueGoogle"
@@ -72,6 +78,8 @@ export const PhoneEntryScreen: React.FC<RootRouteProps> = ({navigation}) => {
         prefix="+66"
         placeholder="81 234 5678"
         keyboardType="phone-pad"
+        autoFocus
+        onSubmitEditing={continueWithPhone}
         value={phone}
         onChangeText={setPhone}
         maxLength={12}

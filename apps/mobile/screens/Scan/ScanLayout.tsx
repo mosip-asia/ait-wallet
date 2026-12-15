@@ -1,5 +1,6 @@
 import React from 'react';
 import {useTranslation} from 'react-i18next';
+import {Header, HeaderShownContext} from '@react-navigation/elements';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {SendVcScreen} from './SendVcScreen';
 import {useScanLayout} from './ScanLayoutController';
@@ -152,8 +153,23 @@ export const ScanLayout: React.FC = () => {
             component={ScanScreen}
             options={{
               title: t('MainLayout:share'),
-              headerTitleAlign: 'left',
-              headerTitleStyle: Theme.Styles.scanLayoutHeaderTitle,
+              header: ({options}) => (
+                // The tab header is hidden, so this header owns the top inset.
+                <HeaderShownContext.Provider value={false}>
+                  <Header
+                    title={options.title ?? ''}
+                    headerTitleAlign="left"
+                    headerTitleStyle={Theme.Styles.TabHeaderTitleStyle}
+                    headerLeftContainerStyle={
+                      Theme.BottomTabBarStyle.headerLeftContainerStyle
+                    }
+                    headerRightContainerStyle={
+                      Theme.BottomTabBarStyle.headerRightContainerStyle
+                    }
+                    headerShadowVisible={false}
+                  />
+                </HeaderShownContext.Provider>
+              ),
             }}
           />
         )}

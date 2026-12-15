@@ -1,32 +1,25 @@
 import React from 'react';
-import {render} from '@testing-library/react-native';
+import {fireEvent, render} from '@testing-library/react-native';
 
 jest.mock('react-i18next', () => ({
-  useTranslation: () => ({t: (key: string) => key}),
+  useTranslation: () => ({
+    t: (key: string) => require('../locales/en.json').WelcomeScreen[key],
+  }),
 }));
 jest.mock('../components/ui', () => ({
-  Button: ({title, onPress}: any) =>
-    React.createElement(
-      'TouchableOpacity',
-      {onPress, accessibilityLabel: title},
-      React.createElement('Text', null, title),
-    ),
-  HorizontallyCentered: ({children}: any) =>
-    React.createElement('View', null, children),
-  Column: ({children}: any) => React.createElement('View', null, children),
-}));
-jest.mock('../components/ui/styleUtils', () => ({
-  Theme: {
-    Colors: {whiteBackgroundColor: '#fff'},
-    Styles: {welcomeLogo: {}},
+  Button: ({title, onPress, testID}: any) => {
+    const RN = require('react-native');
+    return (
+      <RN.Pressable onPress={onPress} testID={testID}>
+        <RN.Text>{title}</RN.Text>
+      </RN.Pressable>
+    );
   },
 }));
-jest.mock('../components/ui/svg', () => ({
-  SvgImage: {InjiLogo: () => React.createElement('View', {testID: 'logo'})},
-}));
+const mockUnlockPage = jest.fn();
 jest.mock('./WelcomeScreenController', () => ({
   useWelcomeScreen: jest.fn(() => ({
-    unlockPage: jest.fn(),
+    unlockPage: mockUnlockPage,
   })),
 }));
 
@@ -38,8 +31,10 @@ describe('WelcomeScreen', () => {
     route: {params: {}},
   };
 
-  it('should render unlock button', () => {
-    const {getByText} = render(React.createElement(WelcomeScreen, props));
-    expect(getByText('unlockApplication')).toBeTruthy();
+  it('welcomes the user and opens the existing unlock flow', () => {
+    const {getByRole, getByTestId} = render(<WelcomeScreen {...props} />);
+    expect(getByRole('header', {name: 'Welcome to AIT Wallet'})).toBeTruthy();
+    fireEvent.press(getByTestId('unlockApplication'));
+    expect(mockUnlockPage).toHaveBeenCalledTimes(1);
   });
 });
