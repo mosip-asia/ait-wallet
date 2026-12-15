@@ -3,6 +3,7 @@ import {StyleSheet, Text, View} from 'react-native';
 import {RootRouteProps} from '../../../routes';
 import {AitButton, AitScreen, AitTextField} from '../../components';
 import {useTheme} from '../../theme';
+import {spacing} from '../../theme/tokens';
 import {useTranslation} from 'react-i18next';
 import {useGoogleAccount} from '../../integrations/google/useGoogleAccount';
 import {useOnboarding} from './onboardingController';
@@ -43,6 +44,7 @@ export const PhoneEntryScreen: React.FC<RootRouteProps> = ({navigation}) => {
     <AitScreen
       avoidKeyboard
       title="Welcome to AIT Wallet"
+      topPadding={spacing.xl + spacing.md}
       subtitle="Your verifiable credentials, secured on your device."
       footer={
         <>

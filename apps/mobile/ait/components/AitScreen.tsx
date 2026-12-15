@@ -18,6 +18,7 @@ interface Props {
   children: React.ReactNode;
   footer?: React.ReactNode;
   contentStyle?: ViewStyle;
+  topPadding?: number;
   avoidKeyboard?: boolean;
 }
 
@@ -28,6 +29,7 @@ export const AitScreen: React.FC<Props> = ({
   children,
   footer,
   contentStyle,
+  topPadding,
   avoidKeyboard = false,
 }) => {
   const theme = useTheme();
@@ -40,7 +42,10 @@ export const AitScreen: React.FC<Props> = ({
         behavior="padding">
         <ScrollView
           style={styles.flex}
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[
+            styles.scrollContent,
+            topPadding === undefined ? null : {paddingTop: topPadding},
+          ]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
           {title ? (
